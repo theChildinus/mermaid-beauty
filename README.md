@@ -1,89 +1,126 @@
-# Mermaid Beauty
+<h1 align="center">Mermaid Beauty</h1>
 
-Clearer Mermaid diagrams in Obsidian. Works with your existing `mermaid` blocks, without editing the source.
+<p align="center">
+  Automatic layout and color for the Mermaid diagrams in your Obsidian notes.
+</p>
 
-[中文说明](README.zh-CN.md) · [Feedback](#feedback)
+<p align="center">
+  <a href="https://community.obsidian.md/plugins/mermaid-beauty"><img src="https://img.shields.io/badge/Obsidian-1.12.7%2B-7555c9?style=flat-square&amp;logo=obsidian&amp;logoColor=white" width="116" alt="Obsidian 1.12.7+"></a>
+  <a href="https://github.com/theChildinus/mermaid-beauty/releases/latest"><img src="https://img.shields.io/github/v/release/theChildinus/mermaid-beauty?style=flat-square&amp;label=Release&amp;color=247c73" width="88" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-416da3?style=flat-square" width="74" alt="MIT License"></a>
+</p>
 
-[![The same release workflow before and after: native Mermaid scatters stages across the canvas with long cross-group paths; Mermaid Beauty aligns Checks, Validation, and Release from left to right and routes feedback below.](docs/images/flowchart-comparison-stacked.png)](docs/images/flowchart-comparison-stacked.png)
+<p align="center">
+  <a href="https://community.obsidian.md/plugins/mermaid-beauty"><strong>Install</strong></a> ·
+  <a href="docs/images/demo.gif">15s demo</a> ·
+  <a href="docs/examples.md">Examples</a> ·
+  <a href="README.zh-CN.md">简体中文</a>
+</p>
 
-This release workflow is reorganized into **Checks → Validation → Release**, with equal-width cards in each layer, fewer connector bends, and feedback routed below the main flow. All 11 nodes and 16 connections are preserved.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/preview-dark.png">
+    <img src="docs/images/preview-light.png" width="640" alt="A Mermaid flowchart branches into two color-coded paths, SVG for documentation and PNG for slides.">
+  </picture>
+</p>
 
-Both use the **[same Mermaid source](tests/browser/readme-sources.ts)** at the same scale: native Mermaid 11.13.0 with its default Dagre layout above, Mermaid Beauty with automatic ELK layout and the default Fresh palette below. No manual positioning or coloring. Click the image to enlarge.
-
-[Watch the 15-second before/after demo](docs/images/demo.gif) · [Copy the three public examples](docs/examples.md)
+Mermaid Beauty renders existing `mermaid` blocks on your device, without editing your notes or uploading diagram text. Colors follow Obsidian’s light or dark theme. Styles and layouts you specify in the source take precedence.
 
 <details>
-<summary>Chinese labels and dark mode</summary>
+<summary><strong>Copy the Mermaid source for this diagram</strong></summary>
 
-Long Chinese labels, a review loop, and grouped stages:
+Paste the entire block into a note. The default **Fresh** palette assigns the branch colors automatically.
 
-![Chinese review workflow, before and after](docs/images/chinese-comparison-stacked.png)
+````markdown
+```mermaid
+flowchart LR
+  A[Diagram] --> B{Format?}
+  B --> C[SVG] --> D[Documentation]
+  B --> E[PNG] --> F[Slides]
+```
+````
 
-A data pipeline with a retry path in dark mode:
+</details>
 
-![Dark data pipeline, before and after](docs/images/dark-comparison-stacked.png)
+<details>
+<summary><strong>Before and after</strong> · Release workflow, Chinese labels, and dark mode</summary>
 
-Each comparison keeps the source and display scale identical. The native baseline uses Mermaid 11.13.0 with Dagre; the dark example also uses its native dark theme.
+Each comparison shows native Mermaid 11.13.0 with Dagre on top and Mermaid Beauty with automatic ELK layout and the Fresh palette below. Both use the [same source](docs/examples.md) at the same scale.
+
+**Release workflow** · All 11 nodes and 16 connections are preserved. The three stages run left to right, with the feedback loop below the main path.
+
+[![Release workflow before and after, showing aligned checks, validation, and release stages](docs/images/flowchart-comparison-stacked.png)](docs/images/flowchart-comparison-stacked.png)
+
+**Chinese labels** · Colors separate the three stages, and the revision loop runs below them.
+
+![Chinese document review workflow with long labels and a revision loop](docs/images/chinese-comparison-stacked.png)
+
+**Dark mode** · Follow a failed quality check back through the retry queue.
+
+![Data pipeline with a retry loop, rendered in both dark themes](docs/images/dark-comparison-stacked.png)
 
 </details>
 
 ## Install
 
-Requires **Obsidian 1.12.7+**. Open **Settings → Community plugins → Browse**, search for **Mermaid Beauty**, then install and enable it. [Community listing](https://community.obsidian.md/plugins/mermaid-beauty)
+1. In **Obsidian 1.12.7+**, open **Settings → Community plugins → Browse**.
+2. Search for **Mermaid Beauty**, then select **Install** and **Enable**.
+3. Open a note with a `mermaid` block in **Reading view**, or move the cursor outside the block in **Live Preview**.
 
-### Manual installation
+If Obsidian asks to display Mermaid diagrams, allow it only for a vault you trust. You can review this permission under **Settings → Editor → Show Mermaid diagrams in notes**.
 
-1. Download `main.js`, `manifest.json`, and `styles.css` from the [latest release](https://github.com/theChildinus/mermaid-beauty/releases/latest).
-2. Put all three files in `<vault>/.obsidian/plugins/mermaid-beauty/`.
-3. Reload Obsidian and enable **Mermaid Beauty**.
+<details>
+<summary>Install manually from a GitHub release</summary>
 
-## Your first diagram
+1. Download `main.js`, `manifest.json`, and `styles.css` from the [same release](https://github.com/theChildinus/mermaid-beauty/releases/latest).
+2. Place all three files in `<vault>/.obsidian/plugins/mermaid-beauty/`.
+3. Reload Obsidian and enable **Mermaid Beauty** under **Community plugins**.
 
-Open a note that already contains a `mermaid` block, then switch to Reading view or move the cursor outside the block in Live Preview. You can also paste a [public example](docs/examples.md) into a new note.
+</details>
 
-If Obsidian asks to display Mermaid diagrams, allow it only if you trust the vault. The setting is **Settings → Editor → Show Mermaid diagrams in notes**. Mermaid Beauty leaves that permission under your control.
+## Customize your diagrams
 
-If the diagram still looks unchanged, run **Mermaid Beauty: Refresh diagrams** from the command palette. Check that enhanced rendering is enabled and that the diagram type is not set to **Native**. Source mode displays code; explicit source styling remains authoritative.
+Open **Settings → Mermaid Beauty**. Set a default appearance for your vault, then override it for individual diagram types.
 
-New installations show a one-time welcome notice. Open **Getting started** from the settings or command palette for setup and export guidance.
+| Setting | What you can change |
+| --- | --- |
+| **Colors** | Choose Fresh, Cool, or Natural. You can also use a single hue or customize light and dark colors separately. |
+| **Layout** | Adjust text size, line width, corners, and spacing. Turn off **Fit available width** to scroll wide diagrams at their natural size. |
+| **Diagram types** | Style flowcharts, sequences, class diagrams, and mind maps individually. Choose **Existing renderer** to opt out for a specific type. |
 
-## Adjust the appearance
+New installations use coordinated colors. Upgrades preserve your settings. To try the palette shown above, choose **Default appearance → Color style → Coordinated colors**, then **Fresh**.
 
-Open **Settings → Mermaid Beauty**:
+## Copy and export
 
-- **Colors:** Fresh, Cool, and Natural coordinated palettes, single-hue presets, or custom colors. Follows Obsidian's light or dark theme.
-- **Size and layout:** adjust text size, connector width, corners, spacing, and fit-to-width.
-- **Per diagram type:** share defaults, use a separate style, or keep native rendering. Supports flowcharts, sequences, class diagrams, mind maps, charts, and more.
+Select **Copy and export** in the bottom-left corner of a diagram. You can also search for **Mermaid Beauty** in the command palette and choose a diagram from the current note.
 
-New installations use coordinated colors. Upgrades keep your existing appearance; choose **Default appearance → Color style → Coordinated colors** to try it.
+- **SVG** scales cleanly in documentation. Paste it into an Obsidian note to save an SVG attachment and embed it. Keep the plugin enabled between copying and pasting.
+- **PNG** captures the current appearance for slides, documents, and chat. If your device blocks image copying, choose **Export as PNG**.
 
-## Copy and export images
+<details>
+<summary>Save locations, image quality, and export limits</summary>
 
-Use the **Copy and export** icon in the bottom-left corner of an enhanced diagram, or search the command palette for **Mermaid Beauty: Copy diagram as SVG**, **Copy diagram as PNG**, **Export diagram as SVG**, or **Export diagram as PNG**. The icon stays in place while the diagram scrolls, leaves the bottom-right corner for Mermaid Zoom, and takes no extra row. If the note contains multiple rendered diagrams, the command lets you choose one.
+- On desktop, choose a filename and folder. The first export starts in your attachment folder. Later exports remember the last folder you used. Select **Show in folder** to locate the file.
+- On mobile, exports use the configured attachment folder. On touch screens the button stays visible with a 44-pixel target.
+- Both formats preserve the current theme. SVG uses fonts available in the viewer. PNG uses up to 2× resolution, capped at 4,096 pixels per side and 16 million pixels in total.
+- Linked images may require a network connection to display. Export works only with embedded images, so embed any linked images first.
 
-- **Copy SVG:** copies a vector image with the current styles. Paste into an Obsidian note to save an SVG in that note's attachment folder and insert its image reference. Keep Beauty enabled between copying and pasting. Other apps must support SVG images; unsupported devices show a save-file suggestion.
-- **Copy PNG:** paste into documents, messages, or slides. If the device blocks clipboard images, use Export as PNG.
-- **Export as SVG… / Export as PNG…:** on desktop, choose a filename and location in the system save dialog. The first export starts in Obsidian's configured attachment folder; successful exports remember the chosen folder. The completion notice shows the location and a **Show in folder** button. Cancelling writes no image. Mobile exports still save to the configured attachment folder. Your note and Mermaid source stay unchanged.
-- Images retain the current light/dark appearance. PNG uses 2× resolution where possible, capped at 4,096 pixels per side and 16 million pixels to bound memory use. SVG retains vector geometry; text uses fonts available in the viewer.
-- Diagrams containing external image resources cannot be exported. The export does not fetch or upload those resources.
+</details>
 
-On touch screens the export button stays visible with a 44-pixel target. For dense diagrams, turn off **Fit to width** to keep text at its natural size and scroll horizontally.
+## Troubleshooting
+
+**Still seeing the original diagram?** Run **Mermaid Beauty: Refresh diagrams**. Check **Enhanced rendering** and the renderer for that diagram type. If two plugins replace Mermaid rendering, enable only one at a time.
+
+**Using more than one device?** Install the plugin on each device. The bundled renderer is about **6 MB**, above Obsidian Sync Standard’s 5 MB per-file limit. Testing on physical iOS and Android devices is pending.
+
+Open **Mermaid Beauty: Getting started** from the command palette for a walkthrough, or see the [usage guide](docs/usage.md).
 
 ## Feedback
 
-Found a problem or have an idea? [Choose the matching issue form](https://github.com/theChildinus/mermaid-beauty/issues/new/choose):
+[Report a bug](https://github.com/theChildinus/mermaid-beauty/issues/new?template=bug_report.yml) · [Request a feature](https://github.com/theChildinus/mermaid-beauty/issues/new?template=feature_request.yml) · [Search issues](https://github.com/theChildinus/mermaid-beauty/issues)
 
-- [Report a reproducible bug](https://github.com/theChildinus/mermaid-beauty/issues/new?template=bug_report.yml)
-- [Suggest an improvement](https://github.com/theChildinus/mermaid-beauty/issues/new?template=feature_request.yml)
+For bug reports, include your Obsidian and plugin versions, platform, steps to reproduce, and a minimal public Mermaid example. Keep vault contents, proprietary diagrams, and credentials private.
 
-Search [existing issues](https://github.com/theChildinus/mermaid-beauty/issues) first. Include the plugin and Obsidian versions, platform, reproduction steps, and the smallest relevant public Mermaid example. Never post vault contents, proprietary diagrams, credentials, or other sensitive data.
+---
 
-## Notes
-
-- Rendering runs locally. Diagram text is not uploaded; images linked in the source may need a network connection.
-- Explicit source styles take precedence. If another plugin also replaces Mermaid rendering, disable one of them if they conflict.
-- The bundled renderer is about **6 MB**, above Obsidian Sync Standard's 5 MB file limit. Install separately on each device. Mobile devices have not been tested.
-
-For cross-device setup and troubleshooting, see [the usage guide](docs/usage.md). Browser checks include narrow layouts; they do not establish iOS or Android compatibility.
-
-[MIT License](LICENSE) · [Third-party notices](THIRD_PARTY_LICENSES.md)
+[Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [MIT License](LICENSE) · [Third-party notices](THIRD_PARTY_LICENSES.md)
