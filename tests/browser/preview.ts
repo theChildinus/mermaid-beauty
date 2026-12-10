@@ -13,6 +13,7 @@ import { checkColorStyles } from './color-style-checks';
 import { checkFlowchartLayout } from './flowchart-layout-checks';
 import { checkExports } from './export-checks';
 import { checkPrinting } from './print-checks';
+import { checkPele } from './pele-checks';
 
 declare const BUILD_HASH: string;
 const output = document.querySelector('#results')!;
@@ -153,6 +154,7 @@ async function runChecks(): Promise<void> {
   await checkFlowchartLayout(renderer, output, test);
   await checkExports(renderer, output, test);
   await checkPrinting(renderer, output, test);
+  await checkPele(renderer, output, test);
   await test('Inherited settings ignore saved inactive custom options', async () => {
     const result = await renderer.render(`inherit-inactive-${++serial}`, fixtures[0]!.source,
       loadSettings({ types: { flowchart: { mode: 'inherit', config: '{ invalid JSON', palette: 'rose' } } }));

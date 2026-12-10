@@ -1,6 +1,7 @@
-import { getLanguage, loadMermaid, MarkdownView, Notice, Plugin } from 'obsidian';
+import { getLanguage, loadMermaid, MarkdownView, Notice, Plugin, requireApiVersion } from 'obsidian';
 import { resolveLanguage, translate, type UiLanguage, type UiText } from './i18n';
-import { attachRenderer, type MermaidHost } from './bridge';
+import { attachRenderer, type MermaidHost, type RenderFunction } from './bridge';
+import { attachPele, type PeleHost } from './pele-bridge';
 import { BeautyRenderer } from './renderer';
 import { DEFAULT_SETTINGS, hasRenderingChanges, loadSettings, type BeautySettings } from './settings';
 import { BeautySettingTab } from './settings-tab';
@@ -90,15 +91,21 @@ export default class MermaidBeautyPlugin extends Plugin {
       const host = await loadMermaid() as MermaidHost;
       if (this.stopped) return;
       if (typeof host.render !== 'function') throw new Error('Obsidian Mermaid rendering API is unavailable.');
-      this.detach = attachRenderer(host, () => this.settings,
-        (id, source, container) => this.renderer.render(id, source, this.settings, container),
-        () => {
-          // Do not log source or error objects: upstream parse errors can include private note text.
-          if (!this.fallbackReported) {
-            this.fallbackReported = true;
-            new Notice(this.t('Mermaid Beauty could not enhance a diagram. Using the existing renderer; check its syntax or custom settings.'));
-          }
-        });
+      const render: RenderFunction = (id, source, container) => this.renderer.render(id, source, this.settings, container);
+      const onFallback = (): void => {
+        // Upstream parse errors can include private note text.
+        if (!this.fallbackReported) {
+          this.fallbackReported = true;
+          new Notice(this.t('Mermaid Beauty could not enhance a diagram. Using the existing renderer; check its syntax or custom settings.'));
+        }
+      };
+      const detachMermaid = attachRenderer(host, () => this.settings, render, onFallback);
+      this.detach = detachMermaid;
+      if (requireApiVersion('1.15.0')) {
+        const detachPele = attachPele(window as Window & { pele?: PeleHost }, () => this.settings, render, onFallback,
+          container => this.addLivePreviewControls(container));
+        this.detach = () => { detachMermaid(); detachPele(); };
+      }
       this.refresh();
       if (!this.settings.welcomeSeen) {
         const content = createFragment();
@@ -109,8 +116,20 @@ export default class MermaidBeautyPlugin extends Plugin {
         await this.save({ ...this.settings, welcomeSeen: true });
       }
     } catch {
+      this.detach?.();
       new Notice(this.t('Mermaid Beauty could not start. Existing Mermaid rendering is unchanged.'));
     }
+  }
+
+  private addLivePreviewControls(container: HTMLElement): (() => void) | undefined {
+    // Live Preview mounts Mermaid widgets directly, outside Markdown post-processors.
+    if (!container.closest('.cm-preview-code-block.cm-lang-mermaid')) return;
+    const view = this.app.workspace.getLeavesOfType('markdown')
+      .find(leaf => leaf.view.containerEl.contains(container))?.view;
+    const path = view instanceof MarkdownView ? view.file?.path : undefined;
+    const controls = new DiagramExportControls(container, path ?? '', this.t, this.svgClipboard, this.fileExport);
+    controls.load();
+    return () => controls.unload();
   }
 
   /** Apply settings immediately; nearby changes share one serialized disk write. */

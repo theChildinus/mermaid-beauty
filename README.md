@@ -67,7 +67,7 @@ Each comparison shows native Mermaid 11.13.0 with Dagre on top and Mermaid Beaut
 2. Search for **Mermaid Beauty**, then select **Install** and **Enable**.
 3. Open a note with a `mermaid` block in **Reading view**, or move the cursor outside the block in **Live Preview**.
 
-If Obsidian asks to display Mermaid diagrams, allow it only for a vault you trust. You can review this permission under **Settings → Editor → Show Mermaid diagrams in notes**.
+Obsidian 1.15 and later display diagrams automatically. On earlier versions, enable **Settings → Editor → Show Mermaid diagrams in notes** only for a vault you trust.
 
 <details>
 <summary>Install manually from a GitHub release</summary>

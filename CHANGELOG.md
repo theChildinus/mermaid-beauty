@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.2
+
+- Restore diagram colors and copy and export controls in Reading view and Live Preview on Obsidian 1.15, which now uses Pele to render Mermaid blocks.
+- Keep the existing rendering path on earlier Obsidian versions. The minimum supported version remains 1.12.7.
+- Show the Mermaid permission instructions only on versions of Obsidian that may ask for permission.
+
 ## 1.5.1
 
 - Keep small fit-to-width diagrams at their natural size in print and PDF exports while still shrinking diagrams wider than the page.

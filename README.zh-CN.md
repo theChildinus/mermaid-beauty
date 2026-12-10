@@ -67,7 +67,7 @@ flowchart LR
 2. 搜索 **Mermaid Beauty**，依次点击「安装」和「启用」。
 3. 打开含有 `mermaid` 代码块的笔记，切换到**阅读视图**，或在**实时预览**中将光标移出代码块。
 
-如果 Obsidian 询问是否显示 Mermaid 图表，请确认信任当前笔记库后再允许。你可以在 **设置 → 编辑器 → 在笔记中显示 Mermaid 图表** 中查看这项权限。
+Obsidian 1.15 及以上版本会自动显示图表。使用旧版时，请确认信任当前笔记库后，再开启 **设置 → 编辑器 → 在笔记中显示 Mermaid 图表**。
 
 <details>
 <summary>从 GitHub 手动安装</summary>
