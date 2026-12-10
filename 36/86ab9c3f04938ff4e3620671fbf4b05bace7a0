@@ -1,0 +1,45 @@
+README.md
+  s_fa6331179d0795::t_96e3d5f9f9a56f 70
+src/main.ts
+  s_fa6331179d0795::t_0b5b1137b74767 1,3-4,94-108,119,124-134
+tests/pele-bridge.test.ts
+  s_fa6331179d0795::t_c06aecfeb1b989 1-91
+tests/browser/pele-checks.ts
+  s_fa6331179d0795::t_ad4e1749d4f5fb 1-69
+tests/browser/preview.ts
+  s_fa6331179d0795::t_e2de3324a971b2 16,157
+src/getting-started.ts
+  s_fa6331179d0795::t_599bb172ebbffe 1,9-11
+docs/usage.md
+  s_fa6331179d0795::t_27d1d01ffed51f 5,14-15,36
+package.json
+  s_fa6331179d0795::t_d0b68aad6f82c6 3
+manifest.json
+  s_fa6331179d0795::t_ad48ec105b3a8e 4
+versions.json
+  s_fa6331179d0795::t_82d16c31dd561d 11-12
+README.zh-CN.md
+  s_fa6331179d0795::t_3995b853cfff40 70
+package-lock.json
+  s_fa6331179d0795::t_17e01621510a89 3,9
+src/pele-bridge.ts
+  s_fa6331179d0795::t_3d29646439ba08 1-158
+CHANGELOG.md
+  s_fa6331179d0795::t_1b81ae8eeaf86b 3-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8-2612100003.100",
+  "base_commit_sha": "3686ab9c3f04938ff4e3620671fbf4b05bace7a0",
+  "prompts": {},
+  "sessions": {
+    "s_fa6331179d0795": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25fd5-c770-73f2-bd4b-85f565a0aaf3",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "theChildinus <30144900+theChildinus@users.noreply.github.com>"
+    }
+  }
+}
