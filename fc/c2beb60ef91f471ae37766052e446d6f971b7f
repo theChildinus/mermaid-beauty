@@ -1,0 +1,107 @@
+package-lock.json
+  s_85b89cae543cea::t_a28ebad8bac79d 3,9
+versions.json
+  s_85b89cae543cea::t_0601799f0a8908 12-13
+tests/flowchart-colors.test.ts
+  s_85b89cae543cea::t_4defe980991ecb 2,12-20
+scripts/render-check.mjs
+  s_85b89cae543cea::t_22e08bb4c9dd49 12,16-18
+styles.css
+  s_85b89cae543cea::t_49b3e4cbacbfa0 10-28,30-31,41-64
+src/theme.ts
+  s_85b89cae543cea::t_159d8c90a5a969 2,5,22,24-26,28-29,45,52,57,59-60,65-67,71,74-81,84,95,102-106,122-129,132-136,151,157,182-191
+scripts/preview.mjs
+  s_85b89cae543cea::t_b922380394316c 21
+src/diagram-style.ts
+  s_85b89cae543cea::t_bfd02b40553b22 1-100
+tests/browser/preview.ts
+  s_85b89cae543cea::t_3dde05e3c14895 17-19,49,86,117-120,159-160,451-452
+tests/mindmap-layout.test.ts
+  s_85b89cae543cea::t_5b3afde3750c72 2,8-10
+src/main.ts
+  s_85b89cae543cea::t_3749f81e0d6fcd 94
+src/i18n.ts
+  s_85b89cae543cea::t_0efa747253a46a 116-129
+src/chart-theme.ts
+  s_85b89cae543cea::t_4c810d2d463535 1-2,18,27,43-54,56-58,61,65,69-111
+src/renderer.ts
+  s_85b89cae543cea::t_9db230b69490b7 1-2,8,11,17,22-31,33,38,42,44,54,57,61,72,74,87-89,95-97,99-102,124-126,141-142,157-161,165
+docs/examples.md
+  s_85b89cae543cea::t_054637ff881737 7,107-185
+package.json
+  s_85b89cae543cea::t_bbcc26abb1aa03 3,10
+tests/diagram-theme.test.ts
+  s_85b89cae543cea::t_b12f08dca04e7d 1-53
+src/zenuml-style.ts
+  s_85b89cae543cea::t_2104cb5195ac54 35,39-41
+tests/browser/readability-checks.ts
+  s_85b89cae543cea::t_2bc5757a66143e 3,82-87,91-92,102-108,123-127
+CHANGELOG.md
+  s_85b89cae543cea::t_d8f855725fc64c 3-10
+tests/pele-bridge.test.ts
+  s_85b89cae543cea::t_077b40f25919bc 48-49,90-115
+src/mindmap-layout.ts
+  s_85b89cae543cea::t_fb483739676b63 4-10,67
+src/settings-tab.ts
+  s_85b89cae543cea::t_18cdaacbb37de0 223-226
+src/zoom.ts
+  s_85b89cae543cea::t_1617dfc18c4108 1-136
+src/bridge.ts
+  s_85b89cae543cea::t_54fff2e335fa91 4
+tests/browser/export-checks.ts
+  s_85b89cae543cea::t_afef795495f262 39-47,118,161,165
+tests/browser/fixtures.ts
+  s_85b89cae543cea::t_fc4ad49fffcb03 252-258
+tests/browser/pele-checks.ts
+  s_85b89cae543cea::t_1915078b1d52e0 25,27,38-41,52,58-60,62-63,66-73,75
+README.zh-CN.md
+  s_85b89cae543cea::t_381d9f42b52324 88,93-118
+src/settings.ts
+  s_85b89cae543cea::t_f9dc26f966f612 40,60,100,192
+README.md
+  s_85b89cae543cea::t_5aa7f94efe94a9 88,93-118
+src/export-controls.ts
+  s_85b89cae543cea::t_8538fde475fe6d 1,3-4,44,55-56,73,86-99,105-106
+src/flowchart-colors.ts
+  s_85b89cae543cea::t_17c012d7878129 22-37,40-43,46,53-56
+src/pele-bridge.ts
+  s_85b89cae543cea::t_da51b89d349dd9 14-22,37,40-44,55,73-75,79,84-85,96,98-99,109-110,118,121-123,127-138,141-144,147-153,156-157,164,176
+tests/browser/obsidian-export-stub.ts
+  s_85b89cae543cea::t_c89c967b5e70b0 11,13,21,32-37,39-41
+manifest.json
+  s_85b89cae543cea::t_03f7a896c563cd 4
+src/mindmap.ts
+  s_85b89cae543cea::t_1019094dabc0e2 4,39,63,75,77-79,83,85-86,109,122,126-129,134,138,141,143,145,148,155-161,163,165,167,186-188,194,196-204,208-217,220,223,225
+tests/browser/mindmap-checks.ts
+  s_85b89cae543cea::t_11788502681148 4,9,20-23,33,36,57-65,81,86,89,100,114,128,134-135
+src/diagram-export.ts
+  s_85b89cae543cea::t_2c3e82ace10cc8 1-2,18,20,57-60
+tests/svg-size.test.ts
+  s_85b89cae543cea::t_90e6ea2f993928 2,5-9
+tests/browser/interaction-checks.ts
+  s_85b89cae543cea::t_d68d87e2b132e6 1-134
+src/svg-size.ts
+  s_85b89cae543cea::t_50557a3d300327 1-5
+src/component-theme.ts
+  s_85b89cae543cea::t_5fbd10906b194f 40-44,46
+tests/settings.test.ts
+  s_85b89cae543cea::t_49969ff1a8b82f 28-39
+tests/browser/color-style-checks.ts
+  s_85b89cae543cea::t_00d8cc744cc49d 2,132-134,136-177
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8-2612161902.154",
+  "base_commit_sha": "fcc2beb60ef91f471ae37766052e446d6f971b7f",
+  "prompts": {},
+  "sessions": {
+    "s_85b89cae543cea": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2838c-3e4a-7942-a3a8-35f1bfb4768d",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "theChildinus <30144900+theChildinus@users.noreply.github.com>"
+    }
+  }
+}
