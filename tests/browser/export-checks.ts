@@ -36,6 +36,15 @@ export async function checkExports(renderer: BeautyRenderer, output: Element, te
         const svg = card.querySelector<SVGSVGElement>('svg.mermaid-beauty-diagram')!;
         const before = svg.outerHTML;
         const snapshot = diagramImage(svg);
+        if (svg.dataset.mermaidBeautyType === 'sankey') {
+          const copy = new DOMParser().parseFromString(snapshot.svg, 'image/svg+xml');
+          const label = copy.querySelector<SVGTextElement>('.node-labels text');
+          const gradient = copy.querySelector('.links linearGradient');
+          const band = copy.querySelector<SVGPathElement>('.links .link path');
+          if (!label?.style.paintOrder.startsWith('stroke') || !gradient || !band?.style.stroke.includes(`#${gradient.id}`)) {
+            throw new Error('Sankey export lost its label halo or local gradient.');
+          }
+        }
         const blob = await diagramPng(snapshot, document.createElement('canvas'));
         if (blob.size < 500 || svg.outerHTML !== before) throw new Error('Export failed or changed the displayed diagram.');
       });
@@ -106,6 +115,7 @@ export async function checkExports(renderer: BeautyRenderer, output: Element, te
         else { controls.onload(); cluster = addZoomControls(host); }
         try {
           const button = section.querySelector<HTMLButtonElement>('.mermaid-beauty-export')!;
+          if (section.querySelector('.mermaid-beauty-enlarge')?.getBoundingClientRect().width) throw new Error('Duplicate zoom buttons');
           const bounds = button.getBoundingClientRect(), zoomBounds = cluster.getBoundingClientRect();
           if (bounds.left < zoomBounds.right && bounds.right > zoomBounds.left && bounds.top < zoomBounds.bottom && bounds.bottom > zoomBounds.top) throw new Error('Export button overlaps Zoom controls.');
           if (!host.contains(button) || bounds.top < host.getBoundingClientRect().top || bounds.bottom > host.getBoundingClientRect().bottom) throw new Error('Export button is not inside the diagram.');
@@ -148,11 +158,11 @@ export async function checkExports(renderer: BeautyRenderer, output: Element, te
         button.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse', button: 0 })); button.click();
         if (parentClicks || parentPointerDowns || menuItems.join('|') !== 'Copy as SVG|Copy as PNG|---|Export as SVG…|Export as PNG…') throw new Error('Export menu interferes with diagram clicks/dragging or omits an action.');
         host.append(document.createElement('span')); await settle();
-        if (section.querySelectorAll('button').length !== 1) throw new Error('Export controls duplicated.');
+        if (section.querySelectorAll('button').length !== 2 || !section.querySelector('.mermaid-beauty-enlarge')) throw new Error('Missing or duplicate diagram controls.');
         const replacement = svg.cloneNode(true) as Element; svg.replaceWith(replacement); svg = replacement; await settle();
         if (button.isConnected || section.querySelectorAll('.mermaid-beauty-actions').length !== 1) throw new Error('Rerender left stale or duplicate actions.');
         section.remove(); output.append(section); await settle();
-        if (section.querySelectorAll('button').length !== 1) throw new Error('Cached preview lost its actions after reattachment.');
+        if (section.querySelectorAll('button').length !== 2) throw new Error('Cached preview lost its actions after reattachment.');
         svg.remove(); await settle();
         if (section.querySelector('button') || section.querySelector('.mermaid-beauty-actions') || host.classList.contains('mermaid-beauty-container')) throw new Error('Control or scrolling remained after native fallback.');
         host.append(svg); await settle(); controls.onunload();

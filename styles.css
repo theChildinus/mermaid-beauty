@@ -7,13 +7,28 @@
   contain: layout style;
 }
 .mermaid.mermaid-beauty-container { --mermaid-beauty-export-size: 28px; position: relative; overflow-x: auto; min-height: calc(var(--mermaid-beauty-export-size) + 16px); }
-.mermaid-beauty-actions { position: absolute; bottom: clamp(0px, (100% - var(--mermaid-beauty-export-size)) / 2, 8px); left: 8px; z-index: 100; display: flex; transform: translateX(var(--mermaid-beauty-scroll-offset, 0px)); }
-.mermaid-beauty-actions > .mermaid-beauty-export { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: var(--mermaid-beauty-export-size); height: var(--mermaid-beauty-export-size); min-width: var(--mermaid-beauty-export-size); min-height: var(--mermaid-beauty-export-size); padding: 4px; border-radius: 6px; color: var(--text-muted); background: var(--background-primary); border: 1px solid var(--background-modifier-border); box-shadow: none; opacity: 0.75; }
-.mermaid-beauty-actions > .mermaid-beauty-export:is(:hover, :focus) { color: var(--text-normal); background: var(--background-secondary); opacity: 1; }
-.mermaid-beauty-actions > .mermaid-beauty-export:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: 2px; opacity: 1; }
-.mermaid-beauty-actions > .mermaid-beauty-export svg { width: 18px; height: 18px; flex: none; }
+.mermaid-beauty-actions { position: absolute; bottom: clamp(0px, (100% - var(--mermaid-beauty-export-size)) / 2, 8px); left: 8px; z-index: 100; display: flex; gap: 4px; transform: translateX(var(--mermaid-beauty-scroll-offset, 0px)); }
+:is(.mermaid-beauty-actions, .mermaid-beauty-zoom-bar) > button { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: var(--mermaid-beauty-export-size); height: var(--mermaid-beauty-export-size); min-width: var(--mermaid-beauty-export-size); min-height: var(--mermaid-beauty-export-size); padding: 4px; border-radius: 6px; color: var(--text-muted); background: var(--background-primary); border: 1px solid var(--background-modifier-border); box-shadow: none; opacity: 0.75; }
+:is(.mermaid-beauty-actions, .mermaid-beauty-zoom-bar) > button:is(:hover, :focus) { color: var(--text-normal); background: var(--background-secondary); opacity: 1; }
+:is(.mermaid-beauty-actions, .mermaid-beauty-zoom-bar) > button:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: 2px; }
+:is(.mermaid-beauty-actions, .mermaid-beauty-zoom-bar) > button svg { width: 18px; height: 18px; flex: none; }
+.mermaid:has(> .mermaid-zoom-inline-controls) > .mermaid-beauty-actions .mermaid-beauty-enlarge,
+.print .mermaid-beauty-actions { display: none; }
+dialog.mermaid-beauty-zoom {
+  --mermaid-beauty-export-size: 34px;
+  background: var(--background-primary, Canvas); color: var(--text-normal, CanvasText);
+  width: 94vw; height: 92vh; max-width: 100%; max-height: 100%; margin: auto; padding: 0;
+  border: 1px solid var(--background-modifier-border, #80808055); border-radius: 14px; overflow: hidden;
+}
+dialog.mermaid-beauty-zoom[open] { display: flex; flex-direction: column; }
+.mermaid-beauty-zoom::backdrop { background: #10131899; }
+.mermaid-beauty-zoom-bar { display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding: 10px 14px; }
+.mermaid-beauty-zoom-bar span { flex: 1; font-size: 13px; color: var(--text-muted); }
+.mermaid-beauty-zoom-stage { flex: 1; min-height: 0; container-type: size; display: grid; place-items: center; margin: 0 12px 12px; overflow: hidden; }
+.mermaid-beauty-zoom-frame { width: min(100cqw, calc(100cqh * var(--diagram-ratio))); }
 @media (hover: none), (pointer: coarse), (max-width: 480px) {
-  .mermaid.mermaid-beauty-container { --mermaid-beauty-export-size: 44px; }
+  .mermaid.mermaid-beauty-container, dialog.mermaid-beauty-zoom { --mermaid-beauty-export-size: 44px; }
+  .mermaid-beauty-zoom-bar span { display: none; }
 }
 /* Print exporters can replace Mermaid's inline max-width and enlarge small
    width:100% SVGs, so restore the rendered width only in print contexts. */
@@ -23,6 +38,30 @@
 }
 .mermaid-beauty-diagram[data-mermaid-beauty-fit="true"] { max-width: 100%; height: auto; }
 .mermaid-beauty-diagram[data-mermaid-beauty-fit="false"] { max-width: none; }
+@media screen {
+  /* An explicit inline width set by a zoom control takes precedence. */
+  .mermaid.mermaid-beauty-container:not(.print *) > svg.mermaid-beauty-diagram[data-mermaid-beauty-fit="true"] {
+    width: min(var(--mermaid-beauty-natural-width), max(100%, calc(var(--mermaid-beauty-width) * var(--mermaid-beauty-min-scale, 0))));
+  }
+}
+.mermaid-beauty-diagram .mb-map .mb-toggle,
+.mermaid-beauty-diagram .mb-map .mb-plus { display: none; }
+.mermaid > .mermaid-beauty-diagram .mb-topic[aria-expanded] { cursor: pointer; user-select: none; }
+.mermaid > .mermaid-beauty-diagram .mb-topic[aria-expanded] .mb-toggle,
+.mermaid > .mermaid-beauty-diagram .mb-topic[aria-expanded="false"] .mb-plus { display: inline; }
+.mermaid > .mermaid-beauty-diagram .mb-topic[aria-expanded]:hover .label-container { stroke-width: 2px; }
+.mermaid > .mermaid-beauty-diagram .mb-topic:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: 3px; }
+/* Keep the toolbar clear of folded roots and the bottom row of a wide chart. */
+@media screen {
+  .mermaid.mermaid-beauty-container:not(.print *, :has(> .mermaid-zoom-inline-controls)):has(> .mermaid-beauty-actions > :nth-child(2)) {
+    padding-bottom: calc(var(--mermaid-beauty-export-size) + 8px);
+  }
+  .mermaid:has(> .mermaid-zoom-inline-controls) > .mermaid-beauty-actions { flex-direction: column-reverse; }
+}
+.print .mermaid-beauty-diagram .mb-toggle { display: none !important; }
+@media print {
+  .mermaid-beauty-diagram .mb-toggle { display: none !important; }
+}
 .print .mermaid > svg.mermaid-beauty-diagram[data-mermaid-beauty-fit="true"] { width: var(--mermaid-beauty-natural-width) !important; max-width: 100% !important; height: auto !important; }
 /* Zoom measures its detached clone using viewBox, then scales its wrapper.
    Keep that clone at the same size and scale strokes with text and markers. */

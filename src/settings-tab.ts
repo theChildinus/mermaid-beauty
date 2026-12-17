@@ -220,8 +220,10 @@ export class BeautySettingTab extends PluginSettingTab {
         setting.addDropdown(dropdown => dropdown.addOptions({ auto: t('Automatic'), elk: 'ELK', dagre: 'Dagre' })
           .setValue(value.layout).onChange(async layout => update({ layout: layout as LayoutName })));
       }));
-    rows.push(this.row('Fit available width', 'Shrink wide diagrams to fit the note. Turn off to allow horizontal scrolling.', setting => {
-      setting.addToggle(toggle => toggle.setValue(value.fitWidth).onChange(async fitWidth => update({ fitWidth })));
+    rows.push(this.row('Diagram width', 'Smart fit stops shrinking at an estimated 11 px text size. Scroll sideways to see the rest.', setting => {
+      setting.addDropdown(dropdown => dropdown.addOptions({ smart: t('Smart fit'), fit: t('Fit available width'), natural: t('Actual size') })
+        .setValue(!value.fitWidth ? 'natural' : value.smartFit === false ? 'fit' : 'smart')
+        .onChange(async mode => update({ fitWidth: mode !== 'natural', smartFit: mode === 'smart' })));
     }));
     return rows;
   }

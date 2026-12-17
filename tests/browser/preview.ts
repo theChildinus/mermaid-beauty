@@ -14,6 +14,9 @@ import { checkFlowchartLayout } from './flowchart-layout-checks';
 import { checkExports } from './export-checks';
 import { checkPrinting } from './print-checks';
 import { checkPele } from './pele-checks';
+import { checkMindmap } from './mindmap-checks';
+import { checkInteractions } from './interaction-checks';
+import { bindMindmap } from '../../src/mindmap';
 
 declare const BUILD_HASH: string;
 const output = document.querySelector('#results')!;
@@ -43,6 +46,7 @@ compact.addEventListener('change', () => document.body.classList.toggle('compact
 dark.addEventListener('change', () => document.body.classList.toggle('theme-dark', dark.checked));
 
 const sample = document.querySelector<HTMLTextAreaElement>('#sample')!;
+const unbindMaps: (() => void)[] = [];
 sample.value = fixtures[0]!.source;
 let comparisonId = 0;
 document.querySelector('#compare')!.addEventListener('click', () => { void compareLayouts().catch(showFailure); });
@@ -79,6 +83,7 @@ function showFailure(error: unknown): void {
 run.addEventListener('click', () => { void runChecks().catch(showFailure); });
 async function runChecks(): Promise<void> {
   run.disabled = true; exportButton.disabled = true;
+  for (const unbind of unbindMaps.splice(0)) unbind();
   output.replaceChildren();
   const renderer = new BeautyRenderer(() => document.createElement('div'),
     () => document.createElementNS('http://www.w3.org/2000/svg', 'style'));
@@ -109,6 +114,10 @@ async function runChecks(): Promise<void> {
         const result = await renderer.render(`beauty-${++serial}`, fixture.source, loadSettings({}), diagram);
         const svg = mount(diagram, result.svg);
         result.bindFunctions?.(diagram);
+        if (fixture.type === 'mindmap') {
+          const unbind = bindMindmap(svg, diagram);
+          if (unbind) unbindMaps.push(unbind.dispose);
+        }
         const box = svg.viewBox.baseVal;
         assert(box.width > 0 && box.height > 0 && Number.isFinite(box.width + box.height), 'Invalid SVG dimensions');
         assert(!result.svg.includes('Syntax error in text'), 'Rendered error diagram');
@@ -147,6 +156,8 @@ async function runChecks(): Promise<void> {
   dark.checked = false;
   const palettes = document.querySelector('#palette-checks')!;
   palettes.replaceChildren();
+  await checkMindmap(renderer, output, test);
+  await checkInteractions(renderer, output, test);
   await checkPaletteContrast(renderer, palettes, test);
   await checkKanban(renderer, output, test);
   await checkReadability(renderer, output, test);
@@ -437,7 +448,8 @@ async function runChecks(): Promise<void> {
   status.textContent = `${results.length - results.filter(r => !r.passed).length}/${results.length} renders passed; ${checks.filter(r => r.passed).length}/${checks.length} behavior checks passed.`;
   const report = document.createElement('pre');
   report.id = 'report';
-  const examples = Array.from(output.querySelectorAll('.card')).filter(card => ['Flowchart / light', 'Sequence / light', 'Mind map / dark'].includes(card.querySelector('h2')?.textContent ?? '')).map(card => ({ name: card.querySelector('h2')!.textContent, svg: card.querySelector('svg')?.outerHTML ?? '' }));
+  const samples = ['Flowchart / light', 'Sequence / light', 'Mind map / light', 'Mind map / dark', 'Semantic colors / light', 'Semantic colors / dark'];
+  const examples = Array.from(output.querySelectorAll('.card')).filter(card => samples.includes(card.querySelector('h2')?.textContent ?? '')).map(card => ({ name: card.querySelector('h2')!.textContent, svg: card.querySelector('svg')?.outerHTML ?? '' }));
   report.textContent = JSON.stringify({ buildHash: BUILD_HASH, results, checks, failed }, null, 2);
   output.append(report);
   const response = await fetch('/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ buildHash: BUILD_HASH, results, checks, failed, examples }) });

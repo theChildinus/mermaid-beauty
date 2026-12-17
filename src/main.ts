@@ -91,7 +91,7 @@ export default class MermaidBeautyPlugin extends Plugin {
       const host = await loadMermaid() as MermaidHost;
       if (this.stopped) return;
       if (typeof host.render !== 'function') throw new Error('Obsidian Mermaid rendering API is unavailable.');
-      const render: RenderFunction = (id, source, container) => this.renderer.render(id, source, this.settings, container);
+      const render: RenderFunction = (id, source, container, signal) => this.renderer.render(id, source, this.settings, container, signal);
       const onFallback = (): void => {
         // Upstream parse errors can include private note text.
         if (!this.fallbackReported) {

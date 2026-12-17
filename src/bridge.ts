@@ -1,7 +1,7 @@
 import type { RenderResult } from 'mermaid';
 import { diagramType, shouldEnhance, type BeautySettings } from './settings';
 
-export type RenderFunction = (id: string, text: string, container?: HTMLElement) => Promise<RenderResult>;
+export type RenderFunction = (id: string, text: string, container?: HTMLElement, signal?: AbortSignal) => Promise<RenderResult>;
 export interface MermaidHost { render: RenderFunction; }
 
 /** Patch only rendering. Obsidian retains ownership of code blocks and their lifecycle. */

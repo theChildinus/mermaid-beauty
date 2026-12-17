@@ -1,5 +1,5 @@
 import type { BeautyRenderer } from '../../src/renderer';
-import { contrastRatio } from '../../src/colors';
+import { contrastRatio, paletteColors } from '../../src/colors';
 import { loadSettings, MULTICOLOR_PALETTES, type BeautySettings } from '../../src/settings';
 import { fixtures } from './fixtures';
 import { flowchartSourceId } from '../../src/flowchart-colors';
@@ -129,8 +129,52 @@ export async function checkColorStyles(renderer: BeautyRenderer, output: Element
       }
       for (const fixture of fixtures) {
         await test(`Multicolor ${fixture.name} / ${dark ? 'dark' : 'light'}`, async () => {
-          const svg = await render(container, fixture.source, loadSettings(null));
+          const settings = loadSettings(null);
+          const colors = paletteColors(settings.defaults, dark);
+          const svg = await render(container, fixture.source, settings);
           assert(svg.querySelectorAll('text, foreignObject').length > 0, 'Missing diagram labels');
+          const style = (selector: string): CSSStyleDeclaration => {
+            const element = svg.querySelector(selector);
+            assert(element, `No element matches ${selector}`);
+            return getComputedStyle(element);
+          };
+          switch (fixture.type) {
+            case 'sequence':
+              assert(style('text.actor').fontWeight === '600' && style('.actor-line').strokeDasharray !== 'none', 'Actor hierarchy lost');
+              assert(style('.messageLine0').strokeDasharray === 'none' && style('.messageLine1').strokeDasharray !== 'none', 'Reply style lost');
+              break;
+            case 'class':
+            case 'er': {
+              const title = fixture.type === 'class' ? '.label-group' : '.label.name';
+              const detail = fixture.type === 'class' ? '.members-group' : '.label.attribute-type';
+              assert(style(`${title} .text-inner-tspan`).fontWeight === '600', 'Title emphasis missing');
+              assert(style(`${detail} .text-inner-tspan`).fontWeight === '400', 'Field emphasis too heavy');
+              assert(style('.edgeLabel rect').stroke === 'none' && hex(style('.edgeLabel rect').fill) === colors.background,
+                'Relationship label obscures the connection');
+              break;
+            }
+            case 'quadrant':
+              assert(hex(style('.data-point circle').fill) === colors.accent, 'Quadrant point color lost');
+              assert(new Set([...svg.querySelectorAll('.quadrant rect')].map(e => getComputedStyle(e).fill)).size === 4, 'Quadrants blend together');
+              break;
+            case 'journey':
+              assert(hex(style('circle.actor-0').fill) === colors.accent, 'Stale journey palette');
+              break;
+            case 'sankey':
+              assert(hex(style('.nodes rect').fill) === colors.accent && hex(style('.links stop').stopColor) === colors.accent, 'Gradient detached from node palette');
+              for (const link of svg.querySelectorAll('.links .link')) {
+                const gradient = link.querySelector('linearGradient');
+                assert(gradient?.id.startsWith(`${svg.id}-`) && link.querySelector('path')?.getAttribute('stroke') === `url(#${gradient.id})`,
+                  'Sankey gradient can resolve to another diagram');
+              }
+              break;
+            case 'xy':
+              assert(Number(style('.plot rect').fillOpacity) < 0.5 && style('.plot path').fill === 'none', 'Line hidden by bars');
+              break;
+            case 'wardley':
+              assert(Number.parseFloat(style('.wardley-node-label').fontSize) === settings.defaults.fontSize - 2, 'Wardley label size lost');
+              break;
+          }
         });
       }
       for (const multiPalette of Object.keys(MULTICOLOR_PALETTES)) for (const type of ['flowchart', 'sequence', 'class', 'kanban'] as const) {

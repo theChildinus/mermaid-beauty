@@ -37,6 +37,7 @@ export interface Appearance {
   spacing: number;
   layout: LayoutName;
   fitWidth: boolean;
+  smartFit?: boolean;
 }
 export interface TypeSettings extends Partial<Appearance> {
   mode?: RenderMode;
@@ -56,7 +57,7 @@ export const DEFAULT_SETTINGS: BeautySettings = {
   enabled: true,
   language: 'auto',
   welcomeSeen: false,
-  defaults: { colorStyle: 'multi', lineWidth: 1.1, palette: 'mint', multiPalette: 'clear', fontSize: 15, radius: 14, spacing: 48, layout: 'auto', fitWidth: true },
+  defaults: { colorStyle: 'multi', lineWidth: 1.1, palette: 'mint', multiPalette: 'clear', fontSize: 15, radius: 14, spacing: 48, layout: 'auto', fitWidth: true, smartFit: true },
   types: {},
 };
 
@@ -96,6 +97,7 @@ function appearance(value: unknown): Partial<Appearance> {
   if (bounded(value.spacing, 20, 120)) result.spacing = value.spacing;
   if (value.layout === 'auto' || value.layout === 'elk' || value.layout === 'dagre') result.layout = value.layout;
   if (typeof value.fitWidth === 'boolean') result.fitWidth = value.fitWidth;
+  if (typeof value.smartFit === 'boolean') result.smartFit = value.smartFit;
   return result;
 }
 export function loadSettings(value: unknown): BeautySettings {
@@ -187,7 +189,7 @@ const ALLOWED_CONFIG = new Set([
   'themeVariables', 'elk', 'flowchart', 'sequence', 'class', 'state', 'er', 'gantt', 'pie',
   'mindmap', 'timeline', 'journey', 'gitGraph', 'quadrantChart', 'requirement', 'c4',
   'sankey', 'xyChart', 'block', 'packet', 'architecture', 'kanban', 'radar', 'treemap',
-  'venn', 'railroad', 'treeView', 'cynefin', 'swimlane', 'agentflow', 'usecase', 'eventmodeling', 'ishikawa', 'wardley',
+  'venn', 'railroad', 'treeView', 'cynefin', 'swimlane', 'agentflow', 'usecase', 'eventmodeling', 'ishikawa', 'wardley', 'wardley-beta',
 ]);
 const FORBIDDEN = new Set(['__proto__', 'constructor', 'prototype', 'securityLevel', 'secure', 'themeCSS', 'dompurifyConfig']);
 export function parseCustomConfig(text: string, language: UiLanguage = 'en'): Record<string, unknown> {

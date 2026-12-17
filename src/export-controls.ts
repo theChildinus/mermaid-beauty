@@ -1,5 +1,7 @@
-import { MarkdownRenderChild, Menu, Notice, Platform, SuggestModal, setIcon, type App } from 'obsidian';
+import { MarkdownRenderChild, Menu, Notice, Platform, SuggestModal, type App } from 'obsidian';
 import { diagramImage, diagramPng } from './diagram-export';
+import { bindMindmap } from './mindmap';
+import { bindZoom, iconButton } from './zoom';
 import type { UiText } from './i18n';
 import type { SvgClipboard } from './svg-clipboard';
 import type { DiagramFileExport } from './file-export';
@@ -39,7 +41,7 @@ export function exportDiagram(svg: SVGSVGElement, action: ExportAction, sourcePa
 /** The host owns each rendered block; its child releases controls and observers on unload. */
 export class DiagramExportControls extends MarkdownRenderChild {
   private observer?: MutationObserver;
-  private controls = new Map<SVGSVGElement, { host: HTMLElement; actions: HTMLElement; onScroll: () => void }>();
+  private controls = new Map<SVGSVGElement, { host: HTMLElement; actions: HTMLElement; onScroll: () => void; unbind?: () => void }>();
 
   constructor(container: HTMLElement, private sourcePath: string, private t: Translate, private svgClipboard: SvgClipboard, private files: DiagramFileExport) { super(container); }
 
@@ -50,7 +52,8 @@ export class DiagramExportControls extends MarkdownRenderChild {
   }
 
   private scan(): void {
-    for (const [svg, { host, actions, onScroll }] of this.controls) if (!this.containerEl.contains(svg)) {
+    for (const [svg, { host, actions, onScroll, unbind }] of this.controls) if (!this.containerEl.contains(svg)) {
+      unbind?.();
       host.removeEventListener('scroll', onScroll);
       actions.remove(); this.controls.delete(svg);
       if (!host.querySelector('svg.mermaid-beauty-diagram')) host.classList.remove('mermaid-beauty-container');
@@ -67,14 +70,7 @@ export class DiagramExportControls extends MarkdownRenderChild {
       const onScroll = (): void => { actions.style.setProperty('--mermaid-beauty-scroll-offset', `${parent.scrollLeft}px`); };
       parent.addEventListener('scroll', onScroll, { passive: true });
       onScroll();
-      const button = actions.createEl('button', { cls: 'mermaid-beauty-export', attr: {
-        type: 'button', 'aria-label': this.t('Copy and export'), title: this.t('Copy and export'),
-      } });
-      setIcon(button, 'image-down');
-      // Zoom captures mouse pointers on the diagram when panning is unlocked.
-      button.addEventListener('pointerdown', event => event.stopPropagation());
-      button.addEventListener('click', event => {
-        event.preventDefault(); event.stopPropagation();
+      iconButton(actions, 'mermaid-beauty-export', 'image-down', this.t('Copy and export'), event => {
         const menu = new Menu();
         for (const [action, label, icon] of [
           ['copy-svg', 'Copy as SVG', 'copy'], ['copy', 'Copy as PNG', 'copy'],
@@ -87,13 +83,27 @@ export class DiagramExportControls extends MarkdownRenderChild {
         }
         menu.showAtMouseEvent(event);
       });
-      this.controls.set(svg, { host: parent, actions, onScroll });
+      const map = svg.dataset.mermaidBeautyType === 'mindmap' ? bindMindmap(svg, parent) : undefined;
+      if (map) iconButton(actions, 'mermaid-beauty-levels', 'layers', this.t('Mind map levels'), event => {
+        const menu = new Menu();
+        menu.addItem(item => item.setTitle(this.t('Expand all')).setIcon('unfold-vertical').onClick(() => map.showLevels(map.depth)));
+        menu.addItem(item => item.setTitle(this.t('Collapse all')).setIcon('fold-vertical').onClick(() => map.showLevels(1)));
+        if (map.depth > 2) menu.addSeparator();
+        for (let level = 2; level < map.depth; level++) {
+          menu.addItem(item => item.setTitle(this.t('Show {count} levels', { count: String(level) })).onClick(() => map.showLevels(level)));
+        }
+        menu.showAtMouseEvent(event);
+      });
+      const closeZoom = bindZoom(svg, actions, this.t);
+      const unbind = (): void => { closeZoom?.(); map?.dispose(); };
+      this.controls.set(svg, { host: parent, actions, onScroll, unbind });
     }
   }
 
   onunload(): void {
     this.observer?.disconnect();
-    for (const { host, actions, onScroll } of this.controls.values()) {
+    for (const { host, actions, onScroll, unbind } of this.controls.values()) {
+      unbind?.();
       host.removeEventListener('scroll', onScroll);
       host.classList.remove('mermaid-beauty-container');
       actions.remove();

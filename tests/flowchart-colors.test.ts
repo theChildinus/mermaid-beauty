@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { flowchartSourceId } from '../src/flowchart-colors';
+import { flowchartSourceId, semanticColors } from '../src/flowchart-colors';
 import { flowchartGroups, type FlowchartEdge, type FlowchartNode } from '../src/flowchart-groups';
 
 const graph = (links: string[], nodes: FlowchartNode[] = [], extra: FlowchartEdge[] = []): Map<string, number> => {
@@ -9,6 +9,15 @@ const graph = (links: string[], nodes: FlowchartNode[] = [], extra: FlowchartEdg
 };
 
 describe('structural flowchart colors', () => {
+  it('resolves only named statuses, independently of other node classes', () => {
+    expect(semanticColors(['node', 'default', 'important'], false)).toBeUndefined();
+    expect(semanticColors(['constructor'], false)).toBeUndefined();
+    for (const dark of [true, false]) {
+      const statuses = ['info', 'danger', 'warning', 'success'].map(name => semanticColors(['node', name], dark)?.[0]);
+      expect(statuses.every(Boolean)).toBe(true);
+      expect(new Set(statuses).size).toBe(4);
+    }
+  });
   it('reads source IDs without depending on a render ID or node counter', () => {
     expect(flowchartSourceId('first-flowchart-Order-0', 'first')).toBe('Order');
     expect(flowchartSourceId('second-flowchart-step-2-99', 'second')).toBe('step-2');

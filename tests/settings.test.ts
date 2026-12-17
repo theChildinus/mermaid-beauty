@@ -25,8 +25,18 @@ describe('rendering choices', () => {
     expect(settings.defaults.fontSize).toBe(15);
     expect(resolveAppearance(settings, 'sequence')).toMatchObject({ fontSize: 18, radius: 8, palette: 'sky' });
   });
-  it('never forces graph layout onto sequence, gantt, or mind maps', () => {
-    for (const type of ['sequence', 'gantt', 'mindmap'] as const) expect(themeConfig(DEFAULT_SETTINGS.defaults, type, false).layout).toBeUndefined();
+  it('preserves natural sizing and supports independent smart and full fit choices', () => {
+    const settings = loadSettings({ defaults: { fitWidth: false }, types: {
+      flowchart: { fitWidth: true, smartFit: true }, class: { fitWidth: true, smartFit: false },
+    } });
+    expect(resolveAppearance(settings, 'sequence').fitWidth).toBe(false);
+    expect(resolveAppearance(settings, 'flowchart')).toMatchObject({ fitWidth: true, smartFit: true });
+    expect(resolveAppearance(loadSettings(JSON.parse(JSON.stringify(settings))), 'class')).toMatchObject({ fitWidth: true, smartFit: false });
+    expect(loadSettings({ defaults: { fitWidth: true } }).defaults.smartFit).toBe(true);
+  });
+  it('keeps the mind map tree independent of graph layout preferences', () => {
+    for (const type of ['sequence', 'gantt'] as const) expect(themeConfig(DEFAULT_SETTINGS.defaults, type, false).layout).toBeUndefined();
+    expect(themeConfig({ ...DEFAULT_SETTINGS.defaults, layout: 'dagre' }, 'mindmap', false).layout).toBe('beauty-mindmap');
     expect(themeConfig(DEFAULT_SETTINGS.defaults, 'flowchart', false).layout).toBe('beauty-flowchart');
   });
   it('keeps saved overrides dormant while inheriting and restores them after reloading', () => {

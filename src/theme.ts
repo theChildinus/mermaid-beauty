@@ -1,7 +1,8 @@
 import type { MermaidConfig } from 'mermaid';
-import { chartTheme } from './chart-theme';
+import { chartTheme, seriesColors, tint } from './chart-theme';
 import { normalizeColor, paletteColors, textOnFill } from './colors';
 import { componentPalette, componentTheme, MULTICOLOR_TYPES } from './component-theme';
+import { diagramStyle } from './diagram-style';
 import { isRecord, type Appearance, type DiagramType } from './settings';
 
 const GRAPH_TYPES = new Set<DiagramType>(['flowchart', 'class', 'state', 'er', 'requirement', 'usecase', 'agentflow']);
@@ -17,12 +18,15 @@ export function mergeConfig(base: Record<string, unknown>, extra: Record<string,
 
 export function themeConfig(appearance: Appearance, type: DiagramType, dark: boolean, extra: Record<string, unknown> = {}): MermaidConfig {
   const c = paletteColors(appearance, dark);
-  const charts = chartTheme(c, dark, type);
   const extraVariables = isRecord(extra.themeVariables) ? extra.themeVariables : {};
+  const charts = chartTheme(c, dark, type, extraVariables);
   const multicolor = appearance.colorStyle === 'multi';
-  const quietLabels = multicolor && type === 'flowchart';
-  const customLabel = appearance.useCustomColors === false ? undefined : appearance.colors?.[dark ? 'dark' : 'light']?.label;
+  const quietLabels = multicolor && (GRAPH_TYPES.has(type) || type === 'swimlane' || type === 'block');
+  const custom = appearance.useCustomColors === false ? undefined : appearance.colors?.[dark ? 'dark' : 'light'];
+  const edgeLabel = quietLabels ? custom?.label ?? c.background : c.label;
   const numberBackground = normalizeColor(extraVariables.signalColor) ?? c.line;
+  const caption = Math.max(11, appearance.fontSize - 2);
+  const critical = dark ? '#ff9094' : '#ba3646';
   const font = 'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
   const config: MermaidConfig = {
     startOnLoad: false, securityLevel: 'strict', suppressErrorRendering: true,
@@ -38,35 +42,46 @@ export function themeConfig(appearance: Appearance, type: DiagramType, dark: boo
       secondaryColor: c.label, secondaryTextColor: c.text, secondaryBorderColor: c.border,
       tertiaryColor: c.background, tertiaryTextColor: c.text, tertiaryBorderColor: c.border,
       lineColor: c.line, textColor: c.text,
-      clusterBkg: c.label, clusterBorder: c.border, edgeLabelBackground: quietLabels ? customLabel ?? c.background : c.label,
+      clusterBkg: c.label, clusterBorder: c.border, edgeLabelBackground: edgeLabel,
       actorBkg: c.surface, actorBorder: c.border, actorTextColor: c.text, actorLineColor: c.line,
       signalColor: c.line, signalTextColor: c.text, labelBoxBkgColor: c.label,
       labelBoxBorderColor: c.border, labelTextColor: c.text, loopTextColor: c.text,
       // Sequence number badges use signalColor as their fill, unlike actor labels.
       activationBkgColor: c.surface, activationBorderColor: c.border, sequenceNumberColor: textOnFill(numberBackground, c.text),
       noteBkgColor: c.label, noteBorderColor: c.border, noteTextColor: c.text,
-      titleColor: c.text, sectionBkgColor: c.label, altSectionBkgColor: c.background,
+      titleColor: c.text, sectionBkgColor: c.label, sectionBkgColor2: c.surface, altSectionBkgColor: c.background,
       taskBkgColor: c.surface, taskBorderColor: c.border, taskTextColor: c.text,
       taskTextDarkColor: c.text, taskTextOutsideColor: c.text,
       doneTaskBkgColor: c.label, doneTaskBorderColor: c.border,
       activeTaskBkgColor: c.accent, activeTaskBorderColor: c.accent,
+      critBkgColor: tint(critical, c.background, 0.13), critBorderColor: critical, todayLineColor: critical,
       pieTitleTextColor: c.text, pieSectionTextColor: c.text, pieLegendTextColor: c.text,
-      pieStrokeColor: c.background, pieOuterStrokeColor: c.border,
+      pieStrokeColor: c.background, pieStrokeWidth: '2px', pieOuterStrokeColor: c.background, pieOuterStrokeWidth: '2px',
+      pieTitleTextSize: `${appearance.fontSize + 3}px`, pieLegendTextSize: `${appearance.fontSize}px`, pieSectionTextSize: `${appearance.fontSize + 1}px`,
       xyChart: { backgroundColor: c.background, titleColor: c.text, legendTextColor: c.text, dataLabelColor: c.text, xAxisTitleColor: c.text, yAxisTitleColor: c.text, xAxisLabelColor: c.text,
         yAxisLabelColor: c.text, xAxisLineColor: c.line, yAxisLineColor: c.line,
         xAxisTickColor: c.line, yAxisTickColor: c.line, plotColorPalette: Array.from({ length: 12 }, (_, i) => String(charts[`cScale${i}`])).join(',') },
       ...(multicolor ? componentTheme(c, appearance, dark, type, extraVariables) : {}),
+      ...(type === 'state' ? { labelBackgroundColor: extraVariables.edgeLabelBackground ?? edgeLabel,
+        stateBorder: extraVariables.nodeBorder ?? extraVariables.primaryBorderColor ?? c.border } : {}),
+      ...(type === 'er' ? { erEdgeLabelBackground: extraVariables.edgeLabelBackground ?? edgeLabel } : {}),
     },
     flowchart: { htmlLabels: false, useMaxWidth: appearance.fitWidth, nodeSpacing: appearance.spacing,
       rankSpacing: appearance.spacing + 24, padding: 16, minNodeWidth: 0, curve: 'rounded', wrappingWidth: 420 },
-    sequence: { useMaxWidth: appearance.fitWidth, actorMargin: appearance.spacing, messageMargin: 32,
+    sequence: { useMaxWidth: appearance.fitWidth, actorMargin: appearance.spacing, messageMargin: 32, actorFontWeight: 600,
       noteMargin: 16, boxMargin: 16, actorFontSize: appearance.fontSize, messageFontSize: appearance.fontSize, noteFontSize: appearance.fontSize },
     class: { useMaxWidth: appearance.fitWidth }, state: { useMaxWidth: appearance.fitWidth },
-    er: { useMaxWidth: appearance.fitWidth }, gantt: { useMaxWidth: appearance.fitWidth },
-    pie: { useMaxWidth: appearance.fitWidth }, journey: { useMaxWidth: appearance.fitWidth },
+    er: { useMaxWidth: appearance.fitWidth },
+    gantt: { useMaxWidth: appearance.fitWidth, fontSize: caption, sectionFontSize: caption,
+      barHeight: caption + 11, barGap: 6 },
+    pie: { useMaxWidth: appearance.fitWidth },
+    journey: { useMaxWidth: appearance.fitWidth, actorColours: seriesColors(c, dark) },
+    quadrantChart: { pointTextPadding: 10, pointLabelFontSize: caption,
+      quadrantInternalBorderStrokeWidth: 1, quadrantExternalBorderStrokeWidth: 1 },
+    'wardley-beta': { labelFontSize: caption, axisFontSize: appearance.fontSize },
     themeCSS: `
       text, .label { font-family: ${font}; }
-      .node text, .edgeLabel text, text.actor, .classTitle, .entityLabel { font-weight: 600; }
+      .node text, .edgeLabel text, .classTitle, .entityLabel { font-weight: 600; }
       .sequenceNumber { font-weight: 600; }
       .node tspan[font-weight="normal"], .edgeLabel tspan[font-weight="normal"] { font-weight: 600; }
       .node rect, rect.actor, rect.actor-top, rect.actor-bottom, .classGroup rect { rx: ${appearance.radius}px; ry: ${appearance.radius}px; }
@@ -77,14 +92,18 @@ export function themeConfig(appearance: Appearance, type: DiagramType, dark: boo
         .edgeLabel rect, .edgeLabel .label rect { rx: 2px; ry: 2px; stroke: none; }
         .edgeLabel text, .edgeLabel .label, .edgeLabel tspan[font-weight="normal"] { font-weight: 400; }
       ` : ''}
+      ${diagramStyle(type, appearance)}
     `,
   };
   const c4: Record<string, string | number | boolean> = { useMaxWidth: appearance.fitWidth };
   for (const element of ['person', 'system', 'system_db', 'system_queue', 'container', 'container_db', 'container_queue', 'component', 'component_db', 'component_queue']) {
     for (const name of [element, `external_${element}`]) {
       // C4 uses white labels internally, so use a darker surface for adequate contrast.
-      c4[`${name}_bg_color`] = dark ? c.surface : c.text;
-      c4[`${name}_border_color`] = c.border;
+      const role = name.startsWith('external_') ? 3 : element === 'person' ? 1 : element.endsWith('_db') ? 2 : 0;
+      const border = c.componentBorders?.[role];
+      const fill = dark ? c.componentFills?.[role] : border && tint(border, c.text, 0.72);
+      c4[`${name}_bg_color`] = dark ? custom?.surface ?? fill ?? c.surface : custom?.text ?? fill ?? c.text;
+      c4[`${name}_border_color`] = custom?.border ?? border ?? c.border;
       c4[`${name}FontFamily`] = font;
       c4[`${name}FontSize`] = appearance.fontSize;
     }
@@ -100,9 +119,21 @@ export function themeConfig(appearance: Appearance, type: DiagramType, dark: boo
   };
   if (supportsGraphLayout(type)) config.layout = appearance.layout === 'auto' ? 'elk' : appearance.layout;
   if (type === 'flowchart' && config.layout === 'elk') config.layout = 'beauty-flowchart';
-  // Keep specialized layouts for timelines, charts, mind maps, and architecture diagrams.
+  if (type === 'mindmap') {
+    config.layout = 'beauty-mindmap';
+    config.mindmap = { useMaxWidth: appearance.fitWidth };
+    config.themeCSS += `
+      .mb-leaf .node text, .mb-leaf .node tspan[font-weight="normal"] { font-weight: 400; }
+      .mb-topic[data-mm-parent="-1"] .node text { font-size: ${appearance.fontSize * 1.13}px; }
+    `;
+  }
   const merged = mergeConfig(config as Record<string, unknown>, extra) as MermaidConfig;
   const variables = merged.themeVariables as Record<string, string> & { treemap: { leafStrokeColor: string; sectionStrokeColor: string } };
+  // Classic UML uses mainBkg for both classes and relationship labels.
+  if (quietLabels && type === 'class' && !('mainBkg' in extraVariables)) {
+    merged.themeCSS += `.edgeLabel .label rect { fill: ${variables.edgeLabelBackground}; }`;
+  }
+  if (type === 'gantt') merged.themeCSS += `.grid .tick line { stroke: ${variables.gridColor}; }`;
   if (multicolor && ('clusterBkg' in extraVariables || 'clusterBorder' in extraVariables)) merged.themeCSS += `
     .cluster[data-look][data-color-id]:not(.swimlane) > rect,
     .cluster[data-look][data-color-id]:not(.swimlane) > path {
@@ -117,18 +148,18 @@ export function themeConfig(appearance: Appearance, type: DiagramType, dark: boo
     const columnBorder = (!multicolor && !customSections) || 'clusterBorder' in extraVariables ? `stroke: ${variables.clusterBorder};` : '';
     const headerText = !customSectionText || 'textColor' in extraVariables ? `fill: ${variables.textColor};` : '';
     const cardBorder = 'nodeBorder' in extraVariables ? variables.nodeBorder : variables.primaryBorderColor;
+    const cardFill = multicolor && !custom?.surface && !('primaryColor' in extraVariables) ? variables.background : variables.primaryColor;
     // Mermaid derives section colors from cScale, which can collapse to black
     // in dark themes. Use the explicit column/node roles instead.
     merged.themeCSS += `
       .sections .cluster > rect { ${columnFill} ${columnBorder} stroke-width: 1.25px; }
       .sections .cluster-label text { ${headerText} font-weight: 600; }
-      .items .node > rect { fill: ${variables.primaryColor}; stroke: ${cardBorder}; rx: ${Math.min(appearance.radius, 8)}px; ry: ${Math.min(appearance.radius, 8)}px; }
+      .items .node > rect { fill: ${cardFill}; stroke: ${cardBorder}; rx: ${Math.min(appearance.radius, 8)}px; ry: ${Math.min(appearance.radius, 8)}px; }
       .items .node .label { fill: ${variables.primaryTextColor}; color: ${variables.primaryTextColor}; }
       .items .node text, .items .node tspan[font-weight="normal"] { font-weight: 400; }
     `;
     if (multicolor) {
       const { fills, borders } = componentPalette(c, dark);
-      const custom = appearance.useCustomColors === false ? undefined : appearance.colors?.[dark ? 'dark' : 'light'];
       for (let i = 0; i < 12; i++) {
         const authoredSection = `cScale${i + 1}` in extraVariables;
         merged.themeCSS += `
@@ -148,8 +179,16 @@ export function themeConfig(appearance: Appearance, type: DiagramType, dark: boo
     .nodes .node rect { rx: 0; ry: 0; stroke: ${variables.lineColor}; stroke-width: 1px; }
     .node-labels text { fill: ${variables.textColor}; paint-order: stroke; stroke: ${variables.background}; stroke-width: 4px; stroke-linejoin: round; }
   `;
-  if (type === 'timeline') merged.themeCSS += `.lineWrapper line { stroke: ${variables.lineColor}; }`;
-  if (type === 'journey') merged.themeCSS += `.journey-section, .task { stroke: ${variables.primaryBorderColor}; }`;
+  if (type === 'timeline') merged.themeCSS += `
+    .timeline-node .node-bkg { stroke: ${variables.primaryBorderColor}; stroke-width: 1px; }
+    .lineWrapper line { stroke: ${variables.lineColor}; }
+    .eventWrapper { filter: none; }
+  `;
+  if (type === 'journey') merged.themeCSS += `
+    rect.journey-section, rect.task { stroke: ${variables.primaryBorderColor}; }
+    circle[class^="actor-"] { stroke: ${variables.background}; }
+    .task-line { stroke: ${variables.lineColor}; }
+  `;
   if (type === 'treemap') merged.themeCSS += `
     .treemapLeaf { stroke: ${variables.treemap.leafStrokeColor}; }
     rect.treemapSection { stroke: ${variables.treemap.sectionStrokeColor}; stroke-opacity: 1; }

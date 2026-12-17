@@ -85,10 +85,36 @@ Open **Settings → Mermaid Beauty**. Set a default appearance for your vault, t
 | Setting | What you can change |
 | --- | --- |
 | **Colors** | Choose Fresh, Cool, or Natural. You can also use a single hue or customize light and dark colors separately. |
-| **Layout** | Adjust text size, line width, corners, and spacing. Turn off **Fit available width** to scroll wide diagrams at their natural size. |
+| **Layout** | Adjust text size, line width, corners, spacing and diagram width. |
 | **Diagram types** | Style flowcharts, sequences, class diagrams, and mind maps individually. Choose **Existing renderer** to opt out for a specific type. |
 
 New installations use coordinated colors. Upgrades preserve your settings. To try the palette shown above, choose **Default appearance → Color style → Coordinated colors**, then **Fresh**.
+
+## Other diagram types
+
+Mermaid Beauty recognizes 33 diagram types, including sequence diagrams, class diagrams, ER diagrams, Gantt charts, timelines, Kanban boards, quadrant charts, and Sankey diagrams. Existing blocks pick up the styles automatically.
+
+- Sequence diagrams emphasize participants and soften lifelines. Class and ER diagrams distinguish headings from fields while preserving arrows and cardinality markers.
+- Gantt charts distinguish regular, completed, active, and critical tasks. Kanban boards use column backgrounds to separate stages.
+- Mixed XY charts use translucent bars so lines remain visible. Sankey gradients follow node colors while flow values determine band widths.
+
+[Try the sequence, ER, and mixed XY examples](docs/examples.md#diagram-types).
+
+## Read wide diagrams
+
+**Smart fit** stops shrinking a diagram when the configured body text would drop below about 11 px. Scroll sideways to see the rest. Under **Diagram width**, choose **Fit available width** to see the whole diagram or **Actual size** to keep the original scale. Existing notes configured at actual size keep that setting.
+
+Click **Open zoom preview** in the bottom-left toolbar. Use the wheel or **+** and **−** to zoom, drag to pan, and press **0** to reset. The preview reuses the diagram and leaves the note and export size unchanged. It uses Obsidian's Pele zoom when available. If Mermaid Zoom shows inline controls, use its fullscreen button instead.
+
+## Status colors in flowcharts
+
+Use `:::success`, `:::danger`, `:::warning` or `:::info` on a flowchart node. Each has a light and dark color. Explicit `style` and `classDef` colors take priority. Colored `linkStyle` arrows keep the line color at both ends. [Try the status example](docs/examples.md#status-colors).
+
+## Expand and collapse mind maps
+
+Existing `mindmap` blocks start fully expanded. Click a topic marked **+** or **−**, or focus it with Tab and press Enter or Space. Reopening a parent restores the state of its branches. Rendering the diagram again expands all branches. Your note stays unchanged.
+
+Open **Mind map levels** in the toolbar to expand or collapse all branches or show the first few levels. The root counts as level one. In either fit mode, narrow panes use an indented layout. Copies and exports include only visible topics and omit the buttons. Folding works in the default mind map layout. An explicit `layout` in the source takes precedence. [Try the city walk example](docs/examples.md#city-walk).
 
 ## Copy and export
 

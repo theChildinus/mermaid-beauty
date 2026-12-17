@@ -18,6 +18,7 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewp
 /* Zoom 1.7 fixture styles load after Beauty to cover either plugin load order. */
 .preview-zoom-host{width:900px}.mermaid-zoom-modal-wrapper{position:absolute;width:fit-content;transform-origin:0 0}.mermaid-zoom-modal-wrapper svg{display:block}.mermaid-zoom-modal-wrapper svg *{vector-effect:non-scaling-stroke}
 /* Inline geometry from Zoom 1.7: its six-button cluster belongs to the diagram. */
+.mermaid.preview-touch{--mermaid-beauty-export-size:44px}
 .preview-inline-zoom{position:relative;border:1px dashed #89998e}
 .preview-inline-zoom > svg.preview-export-scrolled{max-width:none}
 .preview-inline-zoom > .mermaid-zoom-inline-controls{position:absolute;bottom:8px;right:8px;z-index:100;display:flex;align-items:center;gap:2px}

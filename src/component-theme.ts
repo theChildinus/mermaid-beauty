@@ -37,8 +37,13 @@ export function componentTheme(c: Colors, appearance: Appearance, dark: boolean,
     clusterBorder: custom?.border ?? borders[1],
     activationBkgColor: custom?.surface ?? fills[2], activationBorderColor: custom?.border ?? borders[2],
     noteBkgColor: custom?.label ?? fills[3], noteBorderColor: custom?.border ?? borders[3], noteTextColor: c.text,
+    ...(type === 'usecase' ? {
+      usecaseActorBkg: authored.actorBkg ?? explicitFill ?? fills[3],
+      usecaseActorBorder: authored.actorBorder ?? explicitBorder ?? borders[3],
+      usecaseBkg: explicitFill ?? fills[1], usecaseBorder: explicitBorder ?? borders[1],
+    } : {}),
     // Redux supplies white label boxes and table rows even in dark mode.
-    requirementEdgeLabelBackground: c.label, erEdgeLabelBackground: c.label,
+    requirementEdgeLabelBackground: c.label,
     rowOdd: c.background, rowEven: c.label, attributeBackgroundColorOdd: c.background, attributeBackgroundColorEven: c.label,
     compositeBackground: c.background, altBackground: c.label,
   };

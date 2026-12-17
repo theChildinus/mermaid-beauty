@@ -32,11 +32,13 @@ export function styleZenUml(svg: Element, config: MermaidConfig, appearance: App
     }
   };
   apply('text', { fill: text, 'font-family': String(config.fontFamily ?? 'system-ui') });
-  apply('.participant-box', { fill: value('actorBkg', surface), stroke: border, 'stroke-width': '1.25px', rx: `${appearance.radius}px` });
+  apply('.participant-box', { fill: value('actorBkg', surface), stroke: value('actorBorder', border), 'stroke-width': '1.25px', rx: `${appearance.radius}px` });
   apply('.participant-label', { fill: value('actorTextColor', text), 'font-weight': '600' });
   apply('.frame-border-outer', { fill: border });
   apply('.frame-border-inner, .frame-header-bg, .group-title-bg', { fill: background });
-  apply('.occurrence, .fragment-header, .divider-bg', { fill: value('secondaryColor', surface), stroke: border });
+  apply('.occurrence', { fill: value('activationBkgColor', surface), stroke: value('activationBorderColor', border), rx: `${Math.min(3, appearance.radius)}px` });
+  apply('.fragment-header, .divider-bg', { fill: value('secondaryColor', surface), stroke: border });
+  apply('.lifeline', { stroke: value('actorLineColor', line), 'stroke-dasharray': '4 5', 'stroke-opacity': '0.68' });
   apply(CONNECTORS.zenuml!, { stroke: line, 'stroke-width': `${appearance.lineWidth}px` });
   apply('.fragment-border, .fragment-separator, .frame-header-line, .group-outline, .divider-line', { stroke: line, 'stroke-width': '1.25px' });
   apply('.arrow-head path', { fill: line, stroke: line, 'stroke-width': '1.25px' });

@@ -48,13 +48,24 @@ export const fixtures: Fixture[] = [
     "History" : 30
     "Science" : 20` },
   { name: 'Mind map', type: 'mindmap', source: `mindmap
-    root((阅读计划))
-      技术
-        编程
-        设计
-      文学
-        小说
-        诗歌` },
+  城市漫游
+    出行准备
+      交通路线
+      查看天气
+    老城街巷
+      沿河步道
+        北岸入口
+        石桥出口
+      周末市集
+    在地美食
+      早茶
+      手工面馆
+    博物馆
+      预约参观
+      常设展览
+    旅行手记
+      照片整理
+      路线分享` },
   { name: 'Timeline', type: 'timeline', source: `timeline
     title Product history
     2024 : Prototype
@@ -238,6 +249,13 @@ export const fixtures: Fixture[] = [
     C --> D([完成])
     classDef warning fill:#ffe0e0,stroke:#dd5555
     class A warning` },
+  { name: 'Semantic colors', type: 'flowchart', source: `flowchart LR
+  A[提交申请]:::info <--> B{条件完整?}:::warning
+  B -->|通过| C[确认发布]:::success
+  B -->|拒绝| D[返回修改]:::danger
+  linkStyle 0 stroke:#8060c2,stroke-width:2px
+  linkStyle 1 stroke:#168452
+  linkStyle 2 stroke:#c44048` },
   { name: 'Source config', type: 'flowchart', source: `---
 config:
   layout: dagre

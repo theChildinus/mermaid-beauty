@@ -1,36 +1,47 @@
-import type { Mermaid, RenderResult } from 'mermaid';
+import type { Mermaid, MermaidConfig, RenderResult } from 'mermaid';
+import { styleChartSeries } from './chart-theme';
 import { diagramType, isRecord, parseCustomConfig, resolveAppearance, resolveTypeSettings, type BeautySettings } from './settings';
 import { mergeConfig, themeConfig } from './theme';
 import { styleZenUml } from './zenuml-style';
 import { styleConnectorWidth } from './line-width';
 import { flowchartLayout } from './flowchart-layout';
+import { mindmapLayout, styleMindmap } from './mindmap';
 import { softenOrthogonalPath } from './rounded-path';
 import { styleFilledLabels } from './filled-labels';
-import { naturalSvgWidth } from './svg-size';
+import { minimumScale, naturalSvgWidth } from './svg-size';
 
 /** Each render owns the configuration until its SVG is complete. */
 export class BeautyRenderer {
   private engine?: Promise<Mermaid>;
   private pending: Promise<unknown> = Promise.resolve();
+  private inFlight = new Map<string, { container?: HTMLElement; task: Promise<RenderResult> }>();
   private disposed = false;
 
   constructor(private readonly createHost: () => HTMLDivElement, private readonly createStyle: () => SVGStyleElement) {}
 
-  render(id: string, source: string, settings: BeautySettings, container?: HTMLElement): Promise<RenderResult> {
+  render(id: string, source: string, settings: BeautySettings, container?: HTMLElement, signal?: AbortSignal): Promise<RenderResult> {
+    // Legacy render() callers own their result and its ID. Only share exact matches.
+    // Pele merges edits per mount and has an independent cancellation lifetime.
+    const doc = container?.ownerDocument ?? document;
+    const type = diagramType(source);
+    const appearance = resolveAppearance(settings, type);
+    const options = resolveTypeSettings(settings, type).config ?? '';
+    const key = signal ? undefined : JSON.stringify([id, source, appearance, options, container?.clientWidth, doc.body.classList.contains('theme-dark')]);
+    const existing = key && this.inFlight.get(key);
+    if (!this.disposed && existing && existing.container === container) return existing.task;
     const task = this.pending.then(async () => {
+      signal?.throwIfAborted();
       if (this.disposed) throw new Error('Mermaid Beauty has been unloaded.');
       this.engine ??= import('mermaid').then(async module => {
         const { default: zenuml } = await import('@mermaid-js/mermaid-zenuml');
         await module.default.registerExternalDiagrams([zenuml]);
-        module.default.registerLayoutLoaders([flowchartLayout]);
+        module.default.registerLayoutLoaders([flowchartLayout, mindmapLayout]);
         return module.default;
       });
       const engine = await this.engine;
+      signal?.throwIfAborted();
       if (this.disposed) throw new Error('Mermaid Beauty has been unloaded.');
-      const type = diagramType(source);
-      const appearance = resolveAppearance(settings, type);
-      let extra = parseCustomConfig(resolveTypeSettings(settings, type).config ?? '');
-      const doc = container?.ownerDocument ?? document;
+      let extra = parseCustomConfig(options);
       const dark = doc.body.classList.contains('theme-dark');
       // Mermaid measures text in the main document, even for a pop-out window.
       // The host supplies its DOM factory; standalone previews use browser APIs.
@@ -40,13 +51,14 @@ export class BeautyRenderer {
       document.body.appendChild(host);
       try {
         await document.fonts.ready;
+        signal?.throwIfAborted();
         if (this.disposed) throw new Error('Mermaid Beauty has been unloaded.');
         let config = themeConfig(appearance, type, dark, extra);
-        let pieConfig = config.pie;
+        let sourceConfig: MermaidConfig = {};
         engine.initialize(config);
         if (/^\s*(?:---|%%\{)/m.test(source)) {
           const parsedSource = await engine.parse(source);
-          if (parsedSource) pieConfig = { ...pieConfig, ...parsedSource.config.pie };
+          if (parsedSource) sourceConfig = parsedSource.config;
           if (parsedSource && parsedSource.config.themeVariables) {
             // Initialize again so Mermaid recalculates derived colors (such as mainBkg).
             // Only validated color options enter initialize; security settings stay fixed.
@@ -57,7 +69,9 @@ export class BeautyRenderer {
             engine.initialize(config);
           }
         }
+        signal?.throwIfAborted();
         const result = await engine.render(id, source, host);
+        signal?.throwIfAborted();
         if (this.disposed) throw new Error('Mermaid Beauty has been unloaded.');
         const parsed = new DOMParser().parseFromString(result.svg, 'image/svg+xml');
         const svg = parsed.documentElement;
@@ -70,16 +84,22 @@ export class BeautyRenderer {
         if (isRecord(variables) && typeof variables.background === 'string') {
           (svg as unknown as SVGSVGElement).style.backgroundColor = variables.background;
         }
-        styleFilledLabels(svg, type, { ...config, pie: pieConfig }, extra, host);
+        if (type === 'mindmap') styleMindmap(svg as unknown as SVGSVGElement, appearance, dark, extra);
+        if (type === 'journey' || type === 'sankey') styleChartSeries(svg, type, config, sourceConfig);
+        styleFilledLabels(svg, type, { ...config, pie: { ...config.pie, ...sourceConfig.pie } }, extra, host);
         if (type === 'flowchart') {
           for (const path of svg.querySelectorAll('path.flowchart-link[data-look="classic"]')) {
             path.setAttribute('d', softenOrthogonalPath(path.getAttribute('d') ?? '', appearance.fontSize * 0.8));
           }
           // Open chevrons keep the same meaning and attachment point as filled arrows.
-          for (const marker of svg.querySelectorAll('marker[id$="-pointEnd"], marker[id$="-pointStart"]')) {
+          for (const marker of svg.querySelectorAll('marker[id*="-point"]')) {
+            // Mermaid appends a normalized stroke color to linkStyle markers.
+            const match = /-point(Start|End)(?:-margin)?(?:_\w+)?$/.exec(marker.id);
             const arrow = marker.querySelector('path');
-            if (!arrow) continue;
-            const end = marker.id.endsWith('-pointEnd');
+            if (!arrow || !match) continue;
+            const end = match[1] === 'End';
+            const color = arrow.getAttribute('stroke');
+            if (color) arrow.style.stroke = color;
             arrow.setAttribute('d', end ? 'M2 1L8 5L2 9' : 'M8 1L2 5L8 9');
             arrow.setAttribute('style', `${arrow.getAttribute('style') ?? ''};fill:none;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none`);
           }
@@ -101,6 +121,9 @@ export class BeautyRenderer {
           const scale = type === 'zenuml' ? appearance.fontSize / 16 : 1;
           const naturalWidth = naturalSvgWidth(style.maxWidth, bounds[2]! * scale);
           if (naturalWidth) style.setProperty('--mermaid-beauty-natural-width', naturalWidth);
+          if (appearance.fitWidth && appearance.smartFit !== false) {
+            style.setProperty('--mermaid-beauty-min-scale', String(minimumScale(appearance.fontSize)));
+          }
         }
         if (!appearance.fitWidth) {
           (svg as unknown as SVGSVGElement).style.removeProperty('max-width');
@@ -115,8 +138,8 @@ export class BeautyRenderer {
           const width = Number(rect.getAttribute('width'));
           const height = Number(rect.getAttribute('height'));
           if (!(width > 0 && height > 0)) continue;
-          const paddingX = type === 'flowchart' && appearance.colorStyle === 'multi' ? 4 : 8;
-          const paddingY = type === 'flowchart' && appearance.colorStyle === 'multi' ? 2 : 4;
+          const paddingX = appearance.colorStyle === 'multi' ? 4 : 8;
+          const paddingY = appearance.colorStyle === 'multi' ? 2 : 4;
           rect.setAttribute('x', String(Number(rect.getAttribute('x')) - paddingX));
           rect.setAttribute('y', String(Number(rect.getAttribute('y')) - paddingY));
           rect.setAttribute('width', String(width + paddingX * 2));
@@ -131,9 +154,13 @@ export class BeautyRenderer {
         host.remove();
       }
     });
-    this.pending = task.catch(() => undefined);
+    if (key) this.inFlight.set(key, { container, task });
+    const release = (): void => {
+      if (key && this.inFlight.get(key)?.task === task) this.inFlight.delete(key);
+    };
+    this.pending = task.then(release, release);
     return task;
   }
 
-  dispose(): void { this.disposed = true; }
+  dispose(): void { this.disposed = true; this.inFlight.clear(); }
 }

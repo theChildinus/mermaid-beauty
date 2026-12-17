@@ -1,3 +1,5 @@
+import { clearMindmapButtons } from './mindmap';
+
 const MAX_SIDE = 4096;
 const MAX_PIXELS = 16_000_000;
 
@@ -13,9 +15,9 @@ export interface DiagramImage { svg: string; width: number; height: number; }
 // Capture resolved styles, including theme variables and HTML labels, so the image
 // does not depend on the vault's stylesheets. Never mutate the displayed diagram.
 const STYLE_PROPERTIES = [
-  'color', 'background-color', 'fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width',
+  'color', 'background-color', 'fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width', 'paint-order',
   'stroke-opacity', 'stroke-dasharray', 'stroke-dashoffset', 'stroke-linecap', 'stroke-linejoin',
-  'opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'font-variant',
+  'opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'font-variant', 'font-variant-numeric',
   'letter-spacing', 'line-height', 'text-anchor', 'dominant-baseline', 'text-decoration',
   'white-space', 'word-break', 'overflow-wrap', 'text-align', 'vertical-align',
   'display', 'visibility', 'padding', 'margin', 'border', 'border-radius',
@@ -51,6 +53,10 @@ export function diagramImage(svg: SVGSVGElement): DiagramImage {
       });
       if (value) target.style.setProperty(property, value);
     }
+  }
+  if (copy.dataset.mermaidBeautyType === 'mindmap' && copy.querySelector('g.mb-map')) {
+    clearMindmapButtons(copy);
+    for (const element of copy.querySelectorAll('.mb-toggle, [data-mm-hidden]')) element.remove();
   }
   for (const element of copy.querySelectorAll('script, iframe, object, embed, video, audio, source, track, link, meta')) element.remove();
   for (const element of [copy, ...copy.querySelectorAll('*')]) {

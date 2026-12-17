@@ -19,26 +19,41 @@ export function flowchartSourceId(nodeId: string, diagramId: string): string {
   return /^flowchart-(.+)-\d+$/.exec(localId)?.[1] ?? localId;
 }
 
-/** Mermaid colors flowchart containers, but leaves ordinary nodes in one color. */
+const SEMANTIC_COLORS = {
+  success: ['#dcf5e5', '#278451', '#153d2c', '#70d9a0'],
+  danger: ['#ffe1e0', '#c44048', '#4b242b', '#ff9094'],
+  warning: ['#fff0c7', '#a46a11', '#47361a', '#efc36a'],
+  info: ['#ddeaff', '#3972c4', '#203855', '#8fbbff'],
+} as const;
+
+export function semanticColors(classes: Iterable<string>, dark: boolean): [string, string] | undefined {
+  for (const name of classes) {
+    if (!Object.hasOwn(SEMANTIC_COLORS, name)) continue;
+    const colors = SEMANTIC_COLORS[name as keyof typeof SEMANTIC_COLORS];
+    return dark ? [colors[2], colors[3]] : [colors[0], colors[1]];
+  }
+}
+
+/** Apply semantic classes even when structural colors are disabled. */
 export function styleFlowchartColors(svg: Element, config: MermaidConfig, groups: ReadonlyMap<string, number> | undefined): void {
-  if (!groups) return;
   const variables: unknown = config.themeVariables;
-  if (!isRecord(variables) || !Array.isArray(variables.bkgColorArray) || !Array.isArray(variables.borderColorArray)) return;
-  const fills = variables.bkgColorArray as unknown[], borders = variables.borderColorArray as unknown[];
-  if (!fills.length || !borders.length) return;
+  if (!isRecord(variables)) return;
+  const fills: unknown[] = Array.isArray(variables.bkgColorArray) ? variables.bkgColorArray : [];
+  const borders: unknown[] = Array.isArray(variables.borderColorArray) ? variables.borderColorArray : [];
+  if (!fills.length || !borders.length) groups = undefined;
   const diagramId = svg.getAttribute('id') ?? '';
   for (const cluster of svg.querySelectorAll('.cluster[data-color-id]')) {
-    const slot = groups.get(flowchartSourceId(cluster.id, diagramId));
+    const slot = groups?.get(flowchartSourceId(cluster.id, diagramId));
     if (slot !== undefined) cluster.setAttribute('data-color-id', `color-${slot % Math.min(fills.length, borders.length)}`);
   }
   svg.querySelectorAll('.node').forEach(node => {
     // Icons and images keep their own fills; only the native node background is colored.
     const container = node.querySelector<SVGElement>(':scope > .label-container');
     if (!container) return;
-    const slot = groups.get(flowchartSourceId(node.id, diagramId));
-    if (slot === undefined) return;
-    const fill = fills[slot % fills.length];
-    const border = borders[slot % borders.length];
+    const semantic = semanticColors(node.classList, variables.darkMode === true);
+    const slot = groups?.get(flowchartSourceId(node.id, diagramId));
+    if (slot === undefined && !semantic) return;
+    const [fill, border] = semantic ?? [fills[slot! % fills.length], borders[slot! % borders.length]];
     const shapes = container.matches('rect,circle,ellipse,path,polygon') ? [container]
       : [...container.querySelectorAll<SVGElement>('rect,circle,ellipse,path,polygon')];
     for (const shape of shapes) {

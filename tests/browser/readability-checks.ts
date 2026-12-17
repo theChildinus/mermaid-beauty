@@ -1,6 +1,6 @@
 import type { BeautyRenderer } from '../../src/renderer';
 import { contrastRatio } from '../../src/colors';
-import { loadSettings, PALETTES, type PaletteName } from '../../src/settings';
+import { loadSettings, MULTICOLOR_PALETTES, PALETTES } from '../../src/settings';
 import { fixtures } from './fixtures';
 
 function assert(condition: unknown, message: string): asserts condition {
@@ -79,11 +79,17 @@ export async function checkReadability(renderer: BeautyRenderer, output: Element
   const host = document.createElement('div'); host.className = 'mermaid preview-readability'; output.append(host);
   let serial = 0;
   try {
-    for (const palette of Object.keys(PALETTES) as PaletteName[]) for (const dark of [false, true]) {
+    const presets = [
+      ...Object.keys(PALETTES).map(palette => ({ name: palette, settings: loadSettings({ defaults: { palette } }) })),
+      ...Object.keys(MULTICOLOR_PALETTES).map(multiPalette => ({ name: multiPalette,
+        settings: loadSettings({ defaults: { colorStyle: 'multi', multiPalette } }) })),
+    ];
+    for (const { name: palette, settings } of presets) for (const dark of [false, true]) {
       document.body.classList.toggle('theme-dark', dark);
       for (const fixture of fixtures) {
         await test(`Readability ${palette} ${dark ? 'dark' : 'light'} ${fixture.name}`, async () => {
-          const result = await renderer.render(`readability-${++serial}`, fixture.source, loadSettings({ defaults: { palette } }), host);
+          const result = await renderer.render(`readability-${++serial}`, fixture.source, settings, host);
+          assert(!result.svg.includes('NaN%'), 'Invalid color in SVG');
           const svg = document.importNode(new DOMParser().parseFromString(result.svg, 'image/svg+xml').documentElement, true) as unknown as SVGSVGElement;
           host.replaceChildren(svg);
           textContrast(svg);
@@ -93,6 +99,13 @@ export async function checkReadability(renderer: BeautyRenderer, output: Element
     }
     await test('Specialized diagrams retain authored colors and Sankey quantities', async () => {
       const cases = [
+        ['quadrant', { themeVariables: { quadrantPointFill: '#ff00ff' } }, '.data-point circle', 'fill'],
+        ['journey', { themeVariables: { fillType0: '#ff00ff' } }, 'rect.section-type-0', 'fill'],
+        ['sankey', { sankey: { nodeColors: { Solar: '#ff00ff' } } }, '.nodes rect', 'fill'],
+        ['sankey', { sankey: { linkColor: '#ff00ff' } }, '.link path', 'stroke'],
+        ['pie', { themeVariables: { pieOuterStrokeColor: '#ff00ff' } }, '.pieOuterCircle', 'stroke'],
+        ['gantt', { themeVariables: { gridColor: '#ff00ff' } }, '.grid .tick line', 'stroke'],
+        ['sequence', { themeVariables: { actorLineColor: '#ff00ff' } }, '.actor-line', 'stroke'],
         ['architecture', { themeVariables: { archGroupBorderColor: '#ff00ff' } }, '.node-bkg', 'stroke'],
         ['packet', { themeVariables: { packet: { labelColor: '#ff00ff' } } }, '.packetLabel', 'fill'],
         ['treeview', { themeVariables: { treeView: { labelColor: '#ff00ff' } } }, '.treeView-node-label', 'fill'],
@@ -107,6 +120,11 @@ export async function checkReadability(renderer: BeautyRenderer, output: Element
         host.replaceChildren(document.importNode(new DOMParser().parseFromString(result.svg, 'image/svg+xml').documentElement, true));
         assert(getComputedStyle(host.querySelector(selector)!)[property] === 'rgb(255, 0, 255)', `${type} authored color lost`);
       }
+      // Mermaid filters array-valued directives. Test actorColours through the plugin's per-type config.
+      const journey = await renderer.render(`authored-${++serial}`, fixtures.find(f => f.type === 'journey')!.source,
+        loadSettings({ types: { journey: { config: '{"journey":{"actorColours":["#ff00ff"]}}' } } }), host);
+      host.replaceChildren(document.importNode(new DOMParser().parseFromString(journey.svg, 'image/svg+xml').documentElement, true));
+      assert(getComputedStyle(host.querySelector('circle.actor-0')!).fill === 'rgb(255, 0, 255)', 'Custom journey actor color lost');
       const c4 = fixtures.find(f => f.type === 'c4')!.source + '\nUpdateRelStyle(reader, library, "#ff00ff", "#0000ff")';
       const result = await renderer.render(`authored-${++serial}`, c4, loadSettings({}), host);
       host.replaceChildren(document.importNode(new DOMParser().parseFromString(result.svg, 'image/svg+xml').documentElement, true));

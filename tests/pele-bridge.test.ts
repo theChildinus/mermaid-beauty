@@ -45,7 +45,8 @@ describe('Obsidian 1.15 Pele bridge', () => {
     expect(native.refresh).toHaveBeenCalledOnce();
     handle.update(source);
     expect(native.destroy).toHaveBeenCalledOnce();
-    expect(render).toHaveBeenCalledWith(expect.any(String), source, container);
+    await Promise.resolve();
+    expect(render).toHaveBeenCalledWith(expect.any(String), source, container, expect.any(AbortSignal));
     handle.update('sequenceDiagram');
     fail(new Error('stale'));
     await Promise.resolve();
@@ -86,6 +87,31 @@ describe('Obsidian 1.15 Pele bridge', () => {
     current.update(source);
     expect(native.update).toHaveBeenCalledWith(source, options);
     expect(scope.pele.mount(container, source, options)).toBe(native);
-    expect(render).toHaveBeenCalledTimes(2);
+    expect(render).not.toHaveBeenCalled();
+  });
+
+  it('coalesces rapid edits, shares an active draw and drops superseded work', async () => {
+    const { scope, container, render, fallback, detach } = setup();
+    let finish!: (reason: Error) => void;
+    render.mockImplementationOnce(() => new Promise((_, reject) => { finish = reject; }));
+    render.mockImplementation(() => new Promise(() => {}));
+    const handle = scope.pele.mount(container, source, options);
+    for (let i = 1; i <= 20; i++) handle.update(source + i);
+    await Promise.resolve();
+    expect(render).toHaveBeenCalledOnce();
+    expect(render.mock.calls[0]?.[1]).toBe(source + '20');
+    const signal = render.mock.calls[0]![3]!;
+    for (let i = 0; i < 20; i++) handle.update(source + '20');
+    expect(signal.aborted).toBe(false);
+    for (let i = 21; i <= 40; i++) { handle.update(source + i); await Promise.resolve(); }
+    expect(render).toHaveBeenCalledOnce();
+    expect(signal.aborted).toBe(true);
+    finish(new Error('old'));
+    await vi.waitFor(() => expect(render).toHaveBeenCalledTimes(2));
+    expect(render.mock.calls[1]?.[1]).toBe(source + '40');
+    expect(fallback).not.toHaveBeenCalled();
+    handle.destroy();
+    expect(render.mock.calls[1]?.[3]?.aborted).toBe(true);
+    detach();
   });
 });

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.0
+
+- Expand and collapse mind map branches by mouse or keyboard, or choose how many levels to show. Narrow panes use an indented layout. Copies and exports include the visible branches without the controls.
+- Keep wide diagrams readable with Smart fit, horizontal scrolling, and a zoom preview. Existing actual-size preferences are preserved.
+- Add light and dark flowchart colors for `:::success`, `:::warning`, `:::danger`, and `:::info`. Explicit styles take priority. Colored arrows follow their connectors.
+- Refine typography, labels, and colors across 31 other diagram types. Improve mixed bar and line charts, fix quadrant point colors, and keep Sankey gradients local to each diagram.
+- Avoid duplicate rendering during rapid edits and discard superseded work in the Pele renderer. The minimum supported Obsidian version remains 1.12.7.
+
 ## 1.5.2
 
 - Restore diagram colors and copy and export controls in Reading view and Live Preview on Obsidian 1.15, which now uses Pele to render Mermaid blocks.
